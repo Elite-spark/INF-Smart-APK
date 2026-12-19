@@ -190,30 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (turnAllOn) turnAllOn.addEventListener('click', () => queueGroupCommands('on'));
     if (turnAllOff) turnAllOff.addEventListener('click', () => queueGroupCommands('off'));
 
-    // --- 4. Real Weather API Integration ---
-    async function updateRealWeather() {
-        const apiKey = 'b2ad66f397450377d3123635c5d28737';
-        const city = 'Erbil';
-        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`;
-
-        try {
-            const response = await fetch(url);
-            if (!response.ok) return;
-            const data = await response.json();
-            
-            const temp = Math.round(data.main.temp);
-            const condition = data.weather[0].description;
-            
-            const tempEl = document.querySelector('.weather-temp');
-            const condEl = document.querySelector('.weather-cond');
-            if (tempEl) tempEl.textContent = `${temp}°C`;
-            if (condEl) condEl.textContent = condition;
-        } catch (error) {
-            console.log("Weather API awaiting valid key.");
-        }
-    }
-    updateRealWeather();
-    setInterval(updateRealWeather, 1800000);
+    // --- 4. Weather: handled by js/weather.js (Open-Meteo, no API key) ---
 
 
     // --- Music & Video Cards Integration (Independent YouTube Players) ---
@@ -853,7 +830,7 @@ document.addEventListener('DOMContentLoaded', () => {
         editingModeId = null; modeDraft = null; renderHomeModes();
         showHomeToast('Home mode settings saved.');
     });
-    document.getElementById('weather-trigger')?.addEventListener('click', () => showHomeToast('Weather details will be connected in a later stage.'));
+    // Weather button and dialog are wired in js/weather.js
 
     // --- 12. Advanced Utilities & Diagnostics Logic ---
     const runDiagBtn = document.getElementById('run-diag-btn');
