@@ -8,6 +8,16 @@ const manPath = path.join(app, 'src/main/AndroidManifest.xml');
 let man = fs.readFileSync(manPath, 'utf8');
 if (!man.includes('usesCleartextTraffic')) man = man.replace('<application', '<application android:usesCleartextTraffic="true"');
 must(man.includes('usesCleartextTraffic'), 'manifest not patched');
+// Location (weather) and camera (security view). Capacitor shows the Android permission prompts when the page asks.
+const perms = [
+  '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+  '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
+  '<uses-permission android:name="android.permission.CAMERA" />',
+  '<uses-feature android:name="android.hardware.camera" android:required="false" />',
+  '<uses-feature android:name="android.hardware.location.gps" android:required="false" />'
+];
+const missing = perms.filter(p => !man.includes(p.match(/android:name="([^"]+)"/)[1]));
+if (missing.length) man = man.replace('</manifest>', '    ' + missing.join('\n    ') + '\n</manifest>');
 fs.writeFileSync(manPath, man);
 
 // 2. Fixed signing key (so a new build installs over the old one and keeps the app data) + rising version number
