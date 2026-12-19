@@ -508,3 +508,6 @@ body.home-modal-open{overflow:hidden}
 .inf-advanced summary{cursor:pointer;font-size:11px;color:var(--muted)}.inf-advanced label{display:grid;gap:6px;margin-top:10px}
 .inf-lna{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;border-color:var(--line)}.inf-lna span{flex:1 1 220px}
 .device-card.inf-offline{opacity:.62}
+
+/* Full-screen app: keep content clear of the display cutout (notch) in landscape */
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
