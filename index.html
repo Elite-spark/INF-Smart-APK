@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INF_Smart | Intelligent Digital Wall Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body data-theme="beige-gold">
+
+    <!-- Main Dashboard Container -->
+    <div class="inf-dashboard-container">
+
+        <!-- Collapsible Top Header Bar -->
+        <div class="inf-header-shell" id="inf-header-shell">
+        <header class="inf-header"> 
+            <div class="brand-logo">
+                <div class="particles-container" id="header-particles"></div>
+                <div class="infinity-3d">∞</div>
+                <h1>INF_<span>Smart</span></h1>
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    <span class="status-dot"></span>
+                    <span class="status-text">System Secure & Online</span>
+                </div>
+            </div>
+            <div class="header-clock" id="header-clock">
+                <span class="header-clock-time" id="mini-time">00:00 AM</span>
+                <span class="header-clock-divider">·</span>
+                <span class="header-clock-date" id="mini-date">Loading...</span>
+            </div>  
+        </header>
+        </div>
+        <button class="header-toggle-btn" id="header-toggle" type="button" aria-label="Hide header" aria-expanded="true" title="Hide / show header">
+            <i data-lucide="chevron-up"></i>
+        </button>
+
+        <!-- Central Dynamic Viewport with Scroll Support -->
+        <main class="inf-viewport" id="main-viewport">
+            
+            <!-- 1. Home Section -->
+            <section id="home" class="view-section active">
+                <div class="bento-grid-container home-bento-grid">
+                    <div class="bento-card sanctuary-card home-hero-card">
+                        <div class="home-signature-panel" aria-label="INF signature and compact clock">
+                            <div class="home-signature-brand">
+                                <!-- Replace the src URL below with the official 2:1 INF logo URL. The image keeps its original colors across themes. -->
+                                <div class="home-signature-logo-slot" aria-label="INF logo">
+                                    <img class="home-signature-logo-image" src="https://placehold.co/600x300/17130f/d8bd83.png?text=INF+LOGO" alt="INF logo placeholder">
+                                </div>
+                                <div class="home-signature-fullname">INFINITY NEW FRONTIERS</div>
+                                <div class="home-signature-tagline">A NEW HORIZON. WITHOUT LIMITS.</div>
+                            </div>
+                            <div class="home-signature-divider" aria-hidden="true"></div>
+                            <div class="home-signature-clock">
+                                <time class="home-signature-time" id="home-signature-time">00:00</time>
+                                <div class="home-signature-date" id="home-signature-date">THURSDAY · 17 DEC</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bento-right-column home-right-column">
+                        <div class="bento-card quick-toggles-card">
+                            <h4 class="card-subtitle">Quick Toggles</h4>
+                            <div class="toggles-grid">
+                                <button class="quick-toggle-item active" data-device="light-1"><span class="toggle-icon"><i data-lucide="lightbulb"></i></span><span class="toggle-name">Main Living Light</span><span class="toggle-state">ON</span></button>
+                                <button class="quick-toggle-item" data-device="light-2"><span class="toggle-icon"><i data-lucide="lamp-desk"></i></span><span class="toggle-name">Ambient Strip</span><span class="toggle-state">OFF</span></button>
+                                <button class="quick-toggle-item" data-device="plug-1"><span class="toggle-icon"><i data-lucide="plug"></i></span><span class="toggle-name">Smart Outlet</span><span class="toggle-state">OFF</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bento-right-column home-right-column">
+                    <div class="bento-card quick-toggles-card">
+                        <div class="home-hero-heading">
+                           <span class="badge-status">INF HOME</span>
+                           <h3 class="sanctuary-title">Your Space. Your Balance.</h3>
+                           <p class="sanctuary-desc">A calmer way to experience your home.</p>
+                        </div>
+                        <div class="home-actions-grid">
+                           <button class="zen-mode-btn home-action-btn" id="zen-trigger" type="button"><span class="zen-icon"><i data-lucide="sparkles"></i></span><span class="zen-text">Meditation</span><i data-lucide="arrow-up-right" class="action-arrow"></i></button>
+                           <button class="home-secondary-action" id="weather-trigger" type="button"><span class="home-action-icon"><i data-lucide="cloud-sun"></i></span><span><strong>Weather</strong><small>Erbil · View conditions</small></span><i data-lucide="arrow-up-right" class="action-arrow"></i></button>
+                           <button class="home-secondary-action home-modes-trigger" id="home-modes-trigger" type="button"><span class="home-action-icon"><i data-lucide="layers"></i></span><span><strong>Home Modes</strong><small>Two customizable modes</small></span><i data-lucide="arrow-up-right" class="action-arrow"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="home-modal-backdrop" id="home-modes-modal" aria-hidden="true">
+                    <section class="home-modes-dialog" role="dialog" aria-modal="true" aria-labelledby="home-modes-title">
+                        <header class="home-modes-header"><div><span class="badge-status">PERSONALIZED CONTROL</span><h3 id="home-modes-title">Home Modes</h3><p>Configure two routines for your home.</p></div><button class="modal-close-btn" id="home-modes-close" type="button" aria-label="Close"><i data-lucide="x"></i></button></header>
+                        <div class="home-modes-list" id="home-modes-list"></div>
+                        <div class="home-mode-editor" id="home-mode-editor" hidden>
+                            <div class="mode-editor-top"><button class="mode-back-btn" id="mode-editor-back" type="button"><i data-lucide="arrow-left"></i> All modes</button><span class="mode-editor-label">EDIT MODE</span></div>
+                            <label class="mode-field-label" for="mode-name-input">Mode name</label><input class="mode-name-input" id="mode-name-input" maxlength="24" placeholder="Enter mode name">
+                            <div class="mode-devices-heading"><strong>Devices in this mode</strong><span id="mode-device-count">0 devices</span></div>
+                            <div class="mode-device-list" id="mode-device-list"></div>
+                            <button class="mode-add-device-btn" id="mode-add-device" type="button"><i data-lucide="plus"></i> Add device</button>
+                            <div class="mode-add-picker" id="mode-add-picker" hidden></div>
+                            <button class="mode-save-btn" id="mode-save-btn" type="button">Save changes</button>
+                        </div>
+                        <div class="home-modes-footnote" id="home-modes-footnote"><i data-lucide="info"></i> Mode activation will be connected after the dynamic device system is ready.</div>
+                    </section>
+                </div>
+                <div class="home-toast" id="home-toast" role="status" aria-live="polite"></div>
+            </section>
+
+            <!-- 2. Smart Devices Section -->
+            <section id="devices" class="view-section">
+                <div class="devices-dashboard-container">
+                    <div class="devices-top-bar">
+                        <div class="ecosystem-info">
+                            <span class="badge-status">IoT Ecosystem</span>
+                            <h3>Smart Command Center</h3>
+                        </div>
+                        <div class="global-power-widget">
+                            <span class="power-icon"><i data-lucide="zap"></i></span>
+                            <div class="power-data">
+                                <span class="power-label">Total Power Draw</span>
+                                <span class="power-val" id="total-power">0.00 W</span>
+                            </div>
+                        </div>
+                        <div class="global-actions">
+                            <button class="master-btn off-btn" id="turn-all-off">Turn All OFF</button>
+                            <button class="master-btn on-btn" id="turn-all-on">Turn All ON</button>
+                        </div>
+                    </div>
+
+                    <div class="devices-grid" id="inf-devices-grid"></div>
+                </div>
+            </section>
+
+            <!-- 3. Security Section (Real Camera Images) -->
+            <section id="security" class="view-section">
+                <div class="security-dashboard-container">
+                    <div class="security-top-bar">
+                        <div class="ecosystem-info">
+                            <span class="badge-status security-badge">Perimeter Defense</span>
+                            <h3>Security & Surveillance Center</h3>
+                        </div>
+                        <div class="global-power-widget security-status-widget">
+                            <span class="power-icon"><i data-lucide="shield-check"></i></span>
+                            <div class="power-data">
+                                <span class="power-label">System Status</span>
+                                <span class="power-val secure-text">SECURED (0 Threats)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="security-bento-grid">
+                        <div class="security-card main-cam-card">
+                            <div class="cam-header">
+                                <div class="cam-title-group">
+                                    <span class="rec-dot"></span>
+                                    <h4 id="cam-title-text">CAM-01: Main Entrance</h4>
+                                </div>
+                                <div class="cam-actions">
+                                    <button class="cam-switch-btn" id="switch-cam-btn">Switch Feed</button>
+                                </div>
+                            </div>
+
+                            <!-- Real Camera Viewport -->
+                            <div class="cam-viewport" id="cam-viewport-box">
+                                <div class="scanner-line"></div>
+                                <div class="cam-overlay-text">LIVE STREAM • 1080P INF-SECURE</div>
+                                <div class="cam-grid-overlay"></div>
+                            </div>
+
+                            <div class="cam-footer">
+                                <span class="cam-meta">Motion Sensors: Active</span>
+                                <span class="cam-meta">Night Vision: Auto</span>
+                            </div>
+                        </div>
+
+                        <div class="security-right-column">
+                            <div class="security-card access-card">
+                                <h4 class="security-card-title">Master Access Control</h4>
+                                <div class="locks-list">
+                                    <div class="lock-item" data-lock="front-door">
+                                        <div class="lock-info">
+                                            <span class="lock-icon"><i data-lucide="lock"></i></span>
+                                            <div>
+                                                <h5>Front Main Door</h5>
+                                                <span class="lock-sub">Locked • Auto-securing</span>
+                                            </div>
+                                        </div>
+                                        <button class="lock-toggle-btn unlocked-state" id="lock-btn-1">Locked</button>
+                                    </div>
+                                    <div class="lock-item" data-lock="smart-window">
+                                        <div class="lock-info">
+                                            <span class="lock-icon"><i data-lucide="panels-top-left"></i></span>
+                                            <div>
+                                                <h5>Perimeter Windows</h5>
+                                                <span class="lock-sub">Sealed • Glass Break Sensor</span>
+                                            </div>
+                                        </div>
+                                        <button class="lock-toggle-btn unlocked-state" id="lock-btn-2">Locked</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="security-card emergency-card" id="emergency-card-box">
+                                <div class="emergency-content">
+                                    <div class="emergency-icon-box"><i data-lucide="siren"></i></div>
+                                    <div>
+                                        <h4 class="security-card-title">Emergency Protocol</h4>
+                                        <p class="emergency-desc">Initiate complete perimeter lockdown & silent alarm.</p>
+                                    </div>
+                                </div>
+                                <button class="lockdown-btn" id="lockdown-trigger">Activate Lockdown</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Music & Soundscapes Section (Audiophile Command Center) -->
+            <!-- 4. Music & Soundscapes Section (Audiophile Command Center) -->
+            <section id="music" class="view-section">
+                <div class="music-dashboard-container">
+                    <div class="music-top-bar">
+                        <div class="ecosystem-info">
+                            <div class="global-actions">
+                               <span class="power-icon"><i data-lucide="headphones"></i></span>
+                               <span class="badge-status music-badge">Acoustic Engine</span>
+                            </div>
+                
+                            <h3>Soundscapes & Music AI Hub</h3>       
+                        </div>
+                        <div class="global-power-widget music-status-widget">
+                            <span class="power-icon"><i data-lucide="music-2"></i></span>
+                            <div class="power-data">
+                                <span class="power-label">Audio Stream</span>
+                                <span class="power-val music-live-text">High-Res Spatial</span>
+                            </div>
+                        </div>
+                        <a class="global-power-widget music-status-widget" href="https://elite-spark.github.io/YouTube_W_U/" aria-label="Open Music Page">
+                            <span class="power-icon"><i data-lucide="music"></i></span>
+                            <div class="power-data">
+                                <span class="power-label">Music Lounge</span>
+                                <span class="power-val music-live-text">INF-Music Lounge</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="music-bento-grid">
+                        <!-- Left Major Card: Active Audio Deck & Refined Waveform -->
+<!-- Left Major Card: Independent YouTube Video Deck & Smooth Waveform -->
+<div class="music-card main-player-card">
+    <div class="player-header" style="flex-direction: column; align-items: stretch; padding: 0; border: none;">
+        
+        <!-- YouTube Embedded Video Viewport (Replaces old album art & titles) -->
+        <div id="music-card-viewport" style="width: 100%; height: 215px; border-radius: 18px; overflow: hidden; background: #0a0c10; border: 2px solid var(--line);">
+            <iframe width="100%" height="100%" 
+                src="https://www.youtube.com/embed/4Tr0otuiQuU?enablejsapi=1" 
+                title="INF_Smart Cinematic Player" frameborder="0" 
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                allowfullscreen style="border-radius: 18px; pointer-events: auto;">
+            </iframe>
+        </div>
+
+    </div>
+
+    <!-- Continuous Ambient Waveform (Non-Music Reactive, smooth animation) -->
+    <div class="audio-waveform-container playing" id="waveform-bars" style="margin-top: 10px;">
+        <div class="sound-state">
+            <span class="sound-state-icon"><i data-lucide="audio-lines"></i></span>
+            <div><strong>Sound response</strong><small>Waiting for your rhythm</small></div>
+            <div class="mini-wave" aria-hidden="true">
+               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+            <span class="power-icon"><i data-lucide="headphones"></i></span>
+        </div>
+    </div>
+
+    <!-- Hidden YouTube Container for API Safety -->
+    <div id="youtube-player-container" style="display:none;"></div>
+</div>
+
+                        <!-- Right Column Container -->
+                        <div class="music-right-column">
+
+                            <!-- Bottom Right: Equalizer & Ambient Autoplay Toggle -->
+                            <div class="music-card spatial-card">
+                        <div class="avatar-stage">
+            <div class="stage-orbit orbit-outer"></div>
+            <div class="stage-orbit orbit-inner"></div>
+            <div class="orbit-tick-ring"></div>
+            <div class="audio-ring" aria-hidden="true">
+              <span class="ring-bar b1"></span><span class="ring-bar b2"></span>
+              <span class="ring-bar b3"></span><span class="ring-bar b4"></span>
+              <span class="ring-bar b5"></span><span class="ring-bar b6"></span>
+              <span class="ring-bar b7"></span><span class="ring-bar b8"></span>
+              <span class="ring-bar b9"></span><span class="ring-bar b10"></span>
+              <span class="ring-bar b11"></span><span class="ring-bar b12"></span>
+              <span class="ring-bar b13"></span><span class="ring-bar b14"></span>
+              <span class="ring-bar b15"></span><span class="ring-bar b16"></span>
+              <span class="ring-bar b17"></span><span class="ring-bar b18"></span>
+              <span class="ring-bar b19"></span><span class="ring-bar b20"></span>
+              <span class="ring-bar b21"></span><span class="ring-bar b22"></span>
+              <span class="ring-bar b23"></span><span class="ring-bar b24"></span>
+              <span class="ring-bar b25"></span><span class="ring-bar b26"></span>
+              <span class="ring-bar b27"></span><span class="ring-bar b28"></span>
+              <span class="ring-bar b29"></span><span class="ring-bar b30"></span>
+              <span class="ring-bar b31"></span><span class="ring-bar b32"></span>
+              <span class="ring-bar b33"></span><span class="ring-bar b34"></span>
+              <span class="ring-bar b35"></span><span class="ring-bar b36"></span>
+              <span class="ring-bar b37"></span><span class="ring-bar b38"></span>
+              <span class="ring-bar b39"></span><span class="ring-bar b40"></span>
+              <span class="ring-bar b41"></span><span class="ring-bar b42"></span>
+              <span class="ring-bar b43"></span><span class="ring-bar b44"></span>
+              <span class="ring-bar b45"></span><span class="ring-bar b46"></span>
+              <span class="ring-bar b47"></span><span class="ring-bar b48"></span>
+            </div>
+
+            <div class="avatar-core">
+              <div class="core-halo"></div>
+              <svg class="infinity-art" viewBox="0 0 520 270" role="img" aria-label="Glowing three-dimensional infinity avatar">
+                <defs>
+                  <linearGradient id="goldStroke" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="var(--avatar-light)"/>
+                    <stop offset=".24" stop-color="var(--accent)"/>
+                    <stop offset=".48" stop-color="var(--avatar-light)"/>
+                    <stop offset=".72" stop-color="var(--avatar-dark)"/>
+                    <stop offset="1" stop-color="var(--accent)"/>
+                  </linearGradient>
+                  <linearGradient id="goldUnder" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="var(--avatar-light)" stop-opacity=".8"/>
+                    <stop offset="1" stop-color="var(--avatar-dark)" stop-opacity=".12"/>
+                  </linearGradient>
+                  <filter id="softGlow" x="-50%" y="-80%" width="200%" height="260%">
+                    <feGaussianBlur stdDeviation="8" result="blur"/>
+                    <feColorMatrix in="blur" type="matrix" values="1 0 0 0 .2  0 1 0 0 .13  0 0 1 0 .02  0 0 0 .9 0" result="tint"/>
+                    <feMerge><feMergeNode in="tint"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                  <filter id="tightGlow" x="-30%" y="-40%" width="160%" height="180%">
+                    <feGaussianBlur stdDeviation="2.2" result="b"/>
+                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+                <path d="M72 135 C112 30 207 35 260 135 C313 235 408 240 448 135 C408 30 313 35 260 135 C207 235 112 240 72 135Z"
+                      fill="none" stroke="var(--avatar-dark)" stroke-width="29" opacity=".25" transform="translate(0 12)"/>
+                <path d="M72 135 C112 30 207 35 260 135 C313 235 408 240 448 135 C408 30 313 35 260 135 C207 235 112 240 72 135Z"
+                      fill="none" stroke="url(#goldStroke)" stroke-width="17" stroke-linecap="round" filter="url(#softGlow)"/>
+                <path d="M72 135 C112 30 207 35 260 135 C313 235 408 240 448 135 C408 30 313 35 260 135 C207 235 112 240 72 135Z"
+                      fill="none" stroke="var(--avatar-light)" stroke-width="3.2" stroke-linecap="round" opacity=".9" filter="url(#tightGlow)"/>
+                <path d="M80 128 C122 44 205 49 252 135" fill="none" stroke="var(--avatar-light)" stroke-width="2.2" opacity=".78"/>
+                <path d="M268 135 C315 221 398 226 440 142" fill="none" stroke="var(--avatar-light)" stroke-width="2.2" opacity=".72"/>
+                <g fill="#f8dc8c" filter="url(#tightGlow)">
+                  <circle cx="82" cy="116" r="3.2"/><circle cx="112" cy="76" r="2.2"/>
+                  <circle cx="175" cy="53" r="2.5"/><circle cx="244" cy="111" r="2.2"/>
+                  <circle cx="278" cy="158" r="2.8"/><circle cx="350" cy="215" r="2.2"/>
+                  <circle cx="421" cy="185" r="2.7"/><circle cx="440" cy="145" r="2.4"/>
+                </g>
+              </svg>
+              <div class="core-caption">INFINITE SOUND</div>
+            </div>
+            <div class="particle p1"></div><div class="particle p2"></div>
+            <div class="particle p3"></div><div class="particle p4"></div>
+            <div class="particle p5"></div><div class="particle p6"></div>
+            <div class="particle p7"></div><div class="particle p8"></div>
+          </div>
+
+                            </div>
+                                                        <!-- Top Right: 3 Mood Profiles (Piano, Violin, Oriental Ambient) -->
+                            <div class="music-card mood-profiles-card">
+                                <h4 class="security-card-title">Psychological Soundscapes</h4>
+                                <div class="mood-buttons-grid">
+                                    <button class="mood-preset-btn active" data-mood="piano" data-yt="4Tr0otuiQuU"><i data-lucide="piano"></i> Melancholic Piano</button>
+                                    <button class="mood-preset-btn" data-mood="violin" data-yt="5qap5aO4i9A"><i data-lucide="music"></i> Cinematic Violin</button>
+                                    <button class="mood-preset-btn" data-mood="ambient" data-yt="jfKfPfyJRdk"><i data-lucide="leaf"></i> Deep Oriental Ambient</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. INF Clock Section -->
+            <section id="clock" class="view-section clock-view-section" aria-label="INF Desk Clock">
+                <iframe id="inf-clock-frame" class="inf-clock-frame" src="INF_Clock_Embedded.html" title="INF Smart Desk Clock" loading="lazy" allow="geolocation; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </section>
+
+            <!-- 6. Settings Section -->
+            <!-- 5. Settings Section (System Customization Hub) -->
+            <section id="settings" class="view-section">
+                <div class="settings-dashboard-container">
+                    
+                    <!-- Top Settings Header Bar -->
+                    <div class="settings-top-bar">
+                        <div class="ecosystem-info">
+                            <span class="badge-status settings-badge">System Preferences</span>
+                            <h3>Customization & Aesthetics Hub</h3>
+                        </div>
+                        <div class="global-power-widget settings-status-widget">
+                            <span class="power-icon"><i data-lucide="settings-2"></i></span>
+                            <div class="power-data">
+                                <span class="power-label">INF Engine</span>
+                                <span class="power-val settings-active-text">v2.4 Pro Active</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Bento Grid -->
+                    <div class="settings-bento-grid">
+                        
+                        <!-- 1. Left Major Card: Visual Themes & Backgrounds -->
+                        <div class="settings-card">
+                            <h4 class="settings-section-title">Atmospheric Themes & Wallpapers</h4>
+                            <p class="settings-sub-desc">Select your primary visual atmosphere and cinematic backdrop.</p>
+                            
+                            <div class="theme-options-grid">
+                                <button class="theme-select-btn active" data-theme="beige-gold">
+                                    <span class="bgChoice" style="background-image:url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=400&q=70')"></span>
+                                    <div>
+                                        <span class="theme-name">Beige Gold (Default)</span>
+                                        <span class="theme-desc">Warm royal elegance</span>
+                                    </div>
+                                </button>
+
+                                <button class="theme-select-btn" data-theme="serenity-blue">
+                                    <span class="bgChoice" style="background-image:url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=70')"></span>
+                                    <div>
+                                        <span class="theme-name">Serenity Blue</span>
+                                        <span class="theme-desc">Quiet blue atmosphere</span>
+                                    </div>
+                                </button>
+
+                                <button class="theme-select-btn" data-theme="midnight-amethyst">
+                                    <span class="bgChoice" style="background-image:url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=400&q=70')"></span>
+                                    <div>
+                                        <span class="theme-name">Midnight Amethyst</span>
+                                        <span class="theme-desc">Smoky violet after dark</span>
+                                    </div>
+                                </button>
+
+                                <button class="theme-select-btn" data-theme="obsidian-noir">
+                                    <span class="bgChoice" style="background-image:url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=400&q=70')"></span>
+                                    <span><span class="theme-name">Obsidian Noir</span><span class="theme-desc">Deep graphite · platinum</span></span>
+                                </button>
+                                <button class="theme-select-btn" data-theme="deep-ocean">
+                                    <span class="bgChoice" style="background-image:url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=400&q=70')"></span>
+                                    <span><span class="theme-name">Deep Ocean</span><span class="theme-desc">Midnight navy · teal</span></span>
+                                </button>
+                                <button class="theme-select-btn" data-theme="silent-emerald">
+                                    <span class="bgChoice" style="background-image:url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=400&q=700')"></span>
+                                    <div>
+                                        <span class="theme-name">Silent Emerald</span>
+                                        <span class="theme-desc">Emerald forest atmosphere</span>
+                                    </div>
+                                </button>
+
+                                <button class="theme-select-btn" data-theme="forest-green">
+                                    <span class="bgChoice" style="background-image:url('assets/forest-theme.webp')"></span>
+                                    <div>
+                                        <span class="theme-name">Forest Green</span>
+                                        <span class="theme-desc">Sunlit forest · waterfall</span>
+                                    </div>
+                                </button>
+
+                                <button class="theme-select-btn" data-theme="rose-quartz">
+                                    <span class="bgChoice" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=400&q=70')"></span>
+                                    <div>
+                                        <span class="theme-name">Rose Quartz</span>
+                                        <span class="theme-desc">Soft rose · warm dusk</span>
+                                    </div>
+                                </button>
+
+                                <button class="theme-select-btn" data-theme="arctic-silver">
+                                    <span class="bgChoice" style="background-image:url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=400&q=70')"></span>
+                                    <div>
+                                        <span class="theme-name">Arctic Silver</span>
+                                        <span class="theme-desc">Cool silver · midnight</span>
+                                    </div>
+                                </button>
+                            </div>
+
+                            <div class="appearance-accent-block">
+                                <h4 class="settings-section-title">Accent Color & Glow</h4>
+                                <p class="settings-sub-desc">Choose the highlight color used across the dashboard.</p>
+                                <div class="accent-colors-row">
+                                    <button class="accent-color-btn active" data-accent="#D4AF37" title="Royal Gold" aria-label="Royal Gold" style="background:#D4AF37"></button>
+                                    <button class="accent-color-btn" data-accent="#63B3ED" title="Ice Blue" aria-label="Ice Blue" style="background:#63B3ED"></button>
+                                    <button class="accent-color-btn" data-accent="#48BB78" title="Emerald Green" aria-label="Emerald Green" style="background:#48BB78"></button>
+                                    <button class="accent-color-btn" data-accent="#C77D91" title="Rose Quartz" aria-label="Rose Quartz" style="background:#C77D91"></button>
+                                    <button class="accent-color-btn" data-accent="#A9B7C8" title="Arctic Silver" aria-label="Arctic Silver" style="background:#A9B7C8"></button>
+                                    <button class="accent-color-btn" data-accent="#45C6B0" title="Neon Teal" aria-label="Neon Teal" style="background:#45C6B0"></button>
+                                    <button class="accent-color-btn" data-accent="#9B7EDE" title="Amethyst Violet" aria-label="Amethyst Violet" style="background:#9B7EDE"></button>
+                                    <button class="accent-color-btn" data-accent="#D96C6C" title="Ruby Red" aria-label="Ruby Red" style="background:#D96C6C"></button>
+                                    <button class="accent-color-btn" data-accent="#E6A65D" title="Sunlit Amber" aria-label="Sunlit Amber" style="background:#E6A65D"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Right Column Container -->
+                        <div class="settings-right-column">
+                            
+                            <!-- Top Right: Glass Blur Levels (Independent of Zen Mode) -->
+                            <div class="settings-card">
+                                <h4 class="settings-section-title">Glass Blur Intensity</h4>
+                                <div class="blur-buttons-grid">
+                                    <button class="blur-preset-btn active" data-blur="default">High Blur · 90%</button>
+                                    <button class="blur-preset-btn" data-blur="medium">Medium Blur · 50%</button>
+                                    <button class="blur-preset-btn" data-blur="clear">Zero Blur · 0%</button>
+                                </div>
+                            </div>
+
+                            <!-- Shared Clock Display Controls: managed from INF-Smart Settings -->
+                            <div class="settings-card clock-shared-settings">
+                                <h4 class="settings-section-title">Clock Display</h4>
+                                <p class="settings-sub-desc">The clock uses the dashboard theme, accent color and glass blur settings.</p>
+                                <div class="clock-setting-row">
+                                    <div class="slider-labels">
+                                        <span>Clock Glass Transparency</span>
+                                        <span id="clock-glass-value">24%</span>
+                                    </div>
+                                    <input id="clock-glass-opacity" class="mini-slider" type="range" min="0" max="50" step="1" value="24">
+                                </div>
+                                <label class="clock-setting-switch">
+                                    <span>
+                                        <strong>Clear Glass</strong>
+                                        <small>Remove the clock card's tinted glass fill.</small>
+                                    </span>
+                                    <input id="clock-clear-glass" type="checkbox">
+                                </label>
+                                <button class="master-btn on-btn clock-fullscreen-btn" id="clock-fullscreen" type="button">
+                                    <i data-lucide="maximize"></i> Enter Dashboard Fullscreen
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 6. More Section (Advanced Utilities & Micro-Widgets) -->
+            <section id="more" class="view-section">
+                <div class="more-dashboard-container">
+                    
+                    <!-- Top More Header Bar -->
+                    <div class="more-top-bar">
+                        <div class="ecosystem-info">
+                            <span class="badge-status more-badge">Extended Utilities</span>
+                            <h3>Advanced System Diagnostics & Tools</h3>
+                        </div>
+                        <div class="global-power-widget more-status-widget">
+                            <span class="power-icon"><i data-lucide="wrench"></i></span>
+                            <div class="power-data">
+                                <span class="power-label">Node Health</span>
+                                <span class="power-val more-active-text">100% Optimized</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- More Bento Grid -->
+                    <div class="more-bento-grid">
+                        
+                        <!-- 1. Left Major Card: System Diagnostics & Live Metrics -->
+                        <div class="more-card">
+                            <div class="diag-header">
+                                <h4 class="settings-section-title">Hardware & Node Performance</h4>
+                                <button class="diag-run-btn" id="run-diag-btn">Run Diagnostics</button>
+                            </div>
+                            <p class="settings-sub-desc">Real-time simulation of hardware resource allocation and local IoT bridge nodes.</p>
+                            
+                            <div class="metrics-grid">
+                                <div class="metric-box">
+                                    <span class="metric-title">CPU Core Load</span>
+                                    <span class="metric-number" id="cpu-load-val">14.2%</span>
+                                    <div class="metric-bar-bg"><div class="metric-bar-fill" style="width: 14%;"></div></div>
+                                </div>
+                                <div class="metric-box">
+                                    <span class="metric-title">Memory Allocation</span>
+                                    <span class="metric-number" id="mem-load-val">2.4 GB / 8 GB</span>
+                                    <div class="metric-bar-bg"><div class="metric-bar-fill" style="width: 30%;"></div></div>
+                                </div>
+                                <div class="metric-box">
+                                    <span class="metric-title">Network Latency (Ping)</span>
+                                    <span class="metric-number">12 ms</span>
+                                    <div class="metric-bar-bg"><div class="metric-bar-fill" style="width: 15%;"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Right Column Container -->
+                        <div class="more-right-column">
+                            
+                            <!-- Top Right: Activity Log & Quick Alerts -->
+                            <div class="more-card activity-log-card">
+                                <h4 class="settings-section-title">Recent Activity Feed</h4>
+                                <div class="activity-feed-list">
+                                    <div class="activity-item">
+                                        <span class="act-dot"></span>
+                                        <div class="act-text">
+                                            <span>System booted successfully</span>
+                                            <span class="act-time">Just now</span>
+                                        </div>
+                                    </div>
+                                    <div class="activity-item">
+                                        <span class="act-dot"></span>
+                                        <div class="act-text">
+                                            <span>Security perimeter secured</span>
+                                            <span class="act-time">2 mins ago</span>
+                                        </div>
+                                    </div>
+                                    <div class="activity-item">
+                                        <span class="act-dot"></span>
+                                        <div class="act-text">
+                                            <span>Lighting cluster synchronized</span>
+                                            <span class="act-time">5 mins ago</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Right: Power Saver & Storage Reset -->
+                            <div class="more-card utilities-card">
+                                <div class="spatial-info-row" style="margin-bottom: 12px;">
+                                    <div>
+                                        <h4 class="settings-section-title" style="margin-bottom: 2px;">Eco Power Saver</h4>
+                                        <span class="lock-sub">Auto-throttle unused IoT nodes</span>
+                                    </div>
+                                    <label class="switch-toggle">
+                                        <input type="checkbox" id="eco-mode-toggle" class="spatial-checkbox">
+                                        <span class="slider-round"></span>
+                                    </label>
+                                </div>
+                                <button class="reset-cache-btn" id="reset-storage-btn">Reset Local Settings & Cache</button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation & Collapsible Dock -->
+        <div class="nav-dock-wrapper">
+            <button class="nav-toggle-btn" id="nav-toggle" title="Toggle Navigation">
+                <span class="arrow-icon"><i data-lucide="chevron-left"></i></span>
+            </button>
+
+            <nav class="inf-nav-bar" id="inf-nav">
+                <button class="nav-item active" data-target="home">
+                    <span class="nav-icon"><i data-lucide="house"></i></span>
+                    <span class="nav-label">Home</span>
+                </button>
+                <button class="nav-item" data-target="devices">
+                    <span class="nav-icon"><i data-lucide="lightbulb"></i></span>
+                    <span class="nav-label">Devices</span>
+                </button>
+                <button class="nav-item" data-target="security">
+                    <span class="nav-icon"><i data-lucide="shield-check"></i></span>
+                    <span class="nav-label">Security</span>
+                </button>
+                <button class="nav-item" data-target="music">
+                    <span class="nav-icon"><i data-lucide="music-2"></i></span>
+                    <span class="nav-label">Music</span>
+                </button>
+                <button class="nav-item" data-target="clock" aria-label="Open INF Smart Desk Clock">
+                    <span class="nav-icon"><i data-lucide="clock"></i></span>
+                    <span class="nav-label">Clock</span>
+                </button>
+                <button class="nav-item" data-target="settings">
+                    <span class="nav-icon"><i data-lucide="settings-2"></i></span>
+                    <span class="nav-label">Settings</span>
+                </button>
+                <button class="nav-item" data-target="more">
+                    <span class="nav-icon"><i data-lucide="sparkles"></i></span>
+                    <span class="nav-label">More</span>
+                </button>
+               
+            </nav>
+
+        </div>
+
+    </div>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/device-engine.js"></script>
+    <script src="js/app.js"></script>
+    <script>window.addEventListener('load',()=>{if(window.lucide)window.lucide.createIcons();});</script>
+</body>
+</html>
+

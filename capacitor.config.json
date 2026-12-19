@@ -1,0 +1,6 @@
+{
+  "appId": "com.inf.smart",
+  "appName": "INF Smart",
+  "webDir": "www",
+  "android": { "allowMixedContent": true }
+}
