@@ -2,5 +2,14 @@
   "appId": "com.inf.smart",
   "appName": "INF Smart",
   "webDir": "www",
-  "android": { "allowMixedContent": true }
+  "backgroundColor": "#17110C",
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "insetsHandling": "disable"
+    }
+  }
 }
