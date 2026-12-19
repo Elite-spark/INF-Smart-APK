@@ -1,0 +1,57 @@
+// Run after `npx cap add android`. Applies the app-level settings that Capacitor does not generate by itself.
+const fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..'), app = path.join(root, 'android', 'app');
+const must = (cond, msg) => { if (!cond) { console.error('patch-android: ' + msg); process.exit(1); } };
+
+// 1. Allow plain http:// devices on the local network (Shelly)
+const manPath = path.join(app, 'src/main/AndroidManifest.xml');
+let man = fs.readFileSync(manPath, 'utf8');
+if (!man.includes('usesCleartextTraffic')) man = man.replace('<application', '<application android:usesCleartextTraffic="true"');
+must(man.includes('usesCleartextTraffic'), 'manifest not patched');
+fs.writeFileSync(manPath, man);
+
+// 2. Fixed signing key (so a new build installs over the old one and keeps the app data) + rising version number
+const gPath = path.join(app, 'build.gradle');
+let g = fs.readFileSync(gPath, 'utf8');
+const run = parseInt(process.env.GITHUB_RUN_NUMBER || '1', 10) || 1;
+g = g.replace(/versionCode \d+/, `versionCode ${run}`).replace(/versionName "[^"]*"/, `versionName "1.0.${run}"`);
+const marker = '    buildTypes {\n        release {';
+must(g.includes('signingConfigs.infdebug') || g.includes(marker), 'build.gradle layout changed');
+if (!g.includes('signingConfigs.infdebug')) g = g.replace(marker,
+`    signingConfigs {
+        infdebug {
+            storeFile rootProject.file('../signing/inf-debug.keystore')
+            storePassword 'android'
+            keyAlias 'infdebug'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.infdebug
+        }
+        release {`);
+fs.writeFileSync(gPath, g);
+
+// 3. Full-screen: dark window background everywhere, and draw into the display cutout (notch) in landscape
+const resDir = path.join(app, 'src/main/res');
+const stPath = path.join(resDir, 'values/styles.xml');
+let st = fs.readFileSync(stPath, 'utf8');
+const bgItem = '<item name="android:background">@null</item>';
+must(st.includes(bgItem), 'styles.xml layout changed');
+if (!st.includes('android:windowBackground')) st = st.replace(bgItem, bgItem + '\n        <item name="android:windowBackground">#17110C</item>');
+fs.writeFileSync(stPath, st);
+fs.mkdirSync(path.join(resDir, 'values-v28'), { recursive: true });
+fs.writeFileSync(path.join(resDir, 'values-v28/styles.xml'),
+`<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <item name="android:windowBackground">#17110C</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>
+`);
+console.log('patch-android: done (cleartext, signing, fullscreen)');
