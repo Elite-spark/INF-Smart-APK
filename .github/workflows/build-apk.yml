@@ -27,8 +27,11 @@ jobs:
       - name: Create the Android project
         run: npx cap add android
 
-      - name: Allow plain http:// devices on the local network
-        run: sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
+      - name: Generate the app icon
+        run: npx capacitor-assets generate --android --assetPath resources
+
+      - name: Apply app settings (local network, signing key, full screen)
+        run: node scripts/patch-android.js
 
       - name: Sync web files into the app
         run: npx cap sync android
