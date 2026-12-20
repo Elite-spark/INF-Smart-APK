@@ -8,11 +8,13 @@ const manPath = path.join(app, 'src/main/AndroidManifest.xml');
 let man = fs.readFileSync(manPath, 'utf8');
 if (!man.includes('usesCleartextTraffic')) man = man.replace('<application', '<application android:usesCleartextTraffic="true"');
 must(man.includes('usesCleartextTraffic'), 'manifest not patched');
+if (!man.includes('requestLegacyExternalStorage')) man = man.replace('<application', '<application android:requestLegacyExternalStorage="true"');
 // Location (weather) and camera (security view). Capacitor shows the Android permission prompts when the page asks.
 const perms = [
   '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
   '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
   '<uses-permission android:name="android.permission.CAMERA" />',
+  '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />',
   '<uses-feature android:name="android.hardware.camera" android:required="false" />',
   '<uses-feature android:name="android.hardware.location.gps" android:required="false" />'
 ];
