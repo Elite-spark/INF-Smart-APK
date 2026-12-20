@@ -6,6 +6,7 @@
   const COORDS_KEY = 'inf_weather_coords', CACHE_KEY = 'inf_weather_cache_v2';
   const REFRESH_MS = 30 * 60 * 1000, FRESH_MS = 10 * 60 * 1000;
   let state = null, loading = null;
+  function safeSet(k, v) { if (window.__INF_RESETTING) return; localStorage.setItem(k, v); }
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -36,7 +37,7 @@
       if (!navigator.geolocation) return reject(new Error('unsupported'));
       navigator.geolocation.getCurrentPosition(p => {
         const c = { lat: p.coords.latitude, lon: p.coords.longitude };
-        try { localStorage.setItem(COORDS_KEY, JSON.stringify(c)); } catch (e) { /* ignore */ }
+        try { safeSet(COORDS_KEY, JSON.stringify(c)); } catch (e) { /* ignore */ }
         resolve(c);
       }, reject, { timeout: 12000, maximumAge: 600000 });
     });
@@ -61,7 +62,7 @@
       try {
         const data = await fetchForecast(coords.lat, coords.lon);
         state = { data, label, note, updated: Date.now(), stale: false };
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ data, label, updated: state.updated })); } catch (e) { /* ignore */ }
+        try { safeSet(CACHE_KEY, JSON.stringify({ data, label, updated: state.updated })); } catch (e) { /* ignore */ }
       } catch (e) {
         const c = cached();
         state = c ? { data: c.data, label: c.label, updated: c.updated, stale: true, note: 'No connection - showing the last saved forecast.' }
