@@ -34,9 +34,9 @@
   function normalize(v){ if(!v.rooms.some(r=>r.id==='room-unassigned'))v.rooms.push({id:'room-unassigned',name:'Unassigned Devices',icon:'inbox',system:true}); v.devices.forEach(d=>{if(!v.rooms.some(r=>r.id===d.roomId))d.roomId='room-unassigned';}); return v; }
   function loadEvents(){try{const v=JSON.parse(localStorage.getItem(EVENT_KEY));return Array.isArray(v)?v.slice(-10):[];}catch(e){return[];}}
   function openDB(){return new Promise(resolve=>{if(!('indexedDB'in window)){resolve(null);return;}const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('records'))db.createObjectStore('records');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null);});}
-  async function persist(){localStorage.setItem(STORE_KEY,JSON.stringify(registry));const db=await dbPromise;if(db){try{const tx=db.transaction('records','readwrite');tx.objectStore('records').put(registry,'registry');tx.objectStore('records').put(events,'events');}catch(e){console.warn('INF IndexedDB save failed; localStorage fallback remains active.',e);}}}
+  async function persist(){if(window.__INF_RESETTING)return;localStorage.setItem(STORE_KEY,JSON.stringify(registry));const db=await dbPromise;if(db){try{const tx=db.transaction('records','readwrite');tx.objectStore('records').put(registry,'registry');tx.objectStore('records').put(events,'events');}catch(e){console.warn('INF IndexedDB save failed; localStorage fallback remains active.',e);}}}
   async function hydrateFromIndexedDB(){const db=await dbPromise;if(!db)return;try{const tx=db.transaction('records','readonly');const req=tx.objectStore('records').get('registry');req.onsuccess=()=>{const stored=req.result;if(stored&&!localStorage.getItem(STORE_KEY)){registry=normalize(stored);try{const ev=tx.objectStore('records').get('events');ev.onsuccess=()=>{if(Array.isArray(ev.result))events=ev.result.slice(-10);};}catch(e){}render();}};}catch(e){console.warn('INF IndexedDB restore unavailable; using localStorage.',e);}}
-  function logEvent(device,kind,detail){events.push({at:new Date().toISOString(),deviceId:device.id,deviceName:device.name,kind,detail});events=events.slice(-10);localStorage.setItem(EVENT_KEY,JSON.stringify(events));persist();}
+  function logEvent(device,kind,detail){if(window.__INF_RESETTING)return;events.push({at:new Date().toISOString(),deviceId:device.id,deviceName:device.name,kind,detail});events=events.slice(-10);localStorage.setItem(EVENT_KEY,JSON.stringify(events));persist();}
   function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
   function makeId(prefix){return prefix+'-'+(window.crypto?.randomUUID?crypto.randomUUID():`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,10)}`);}
   function icon(name){const i=document.createElement('i');i.setAttribute('data-lucide',icons.includes(name)||name==='sofa'||name==='inbox'?name:'plug');return i;}
@@ -164,7 +164,7 @@
   }
   function markOnline(d,state){
     const r=rt(d), changed=d.state!==state;
-    r.status='online'; r.fails=0; r.msg='';
+    r.status='online'; r.fails=0; r.msg=''; r.lastOk=Date.now();
     if(changed){ d.state=state; logEvent(d,'Observed change',state?'Device reported ON':'Device reported OFF'); persist(); }
     updateCardUI(d);
   }
@@ -269,7 +269,13 @@
       btn.disabled=false; btn.textContent='Detect & test connection';
     };
   }
-  window.INFDeviceEngine={testConnection,directCommand,refreshAll,requestCommand,getRegistry:()=>registry,getDevice:id=>registry.devices.find(d=>d.id===id),applyObservedState:(id,state)=>{const d=registry.devices.find(x=>x.id===id);if(!d||typeof state!=='boolean')return;d.state=state;logEvent(d,'Observed change',state?'Device reported ON':'Device reported OFF');persist();render();},recordCommand:(id,action)=>{const d=registry.devices.find(x=>x.id===id);if(d)logEvent(d,'Command',`INF requested ${action.toUpperCase()}`);},recordObservedState:(id,state)=>{const d=registry.devices.find(x=>x.id===id);if(d&&typeof state==='boolean'){d.state=state;logEvent(d,'Observed change',state?'Device reported ON':'Device reported OFF');}},httpAdapter:{async request(url){if(!validUrl(url)||!url)throw new Error('A valid HTTP/HTTPS URL is required.');const response=await rawFetch(url);if(!response.ok)throw new Error(`HTTP ${response.status}`);return response;}}};
+  async function ping(id){
+    const d=registry.devices.find(x=>x.id===id); if(!d||!isDirect(d))throw fail('CONFIG','Not a direct device');
+    const url=d.ip?`http://${d.ip}/shelly`:d.stateUrl; if(!url)throw fail('CONFIG','No address to test');
+    const t0=performance.now(); await getJson(url); return Math.round(performance.now()-t0);
+  }
+  function getStatuses(){ return registry.devices.filter(isDirect).map(d=>{const r=rt(d);return {id:d.id,name:d.name,ip:d.ip||'',status:r.status,lastOk:r.lastOk||0,msg:r.msg||''};}); }
+  window.INFDeviceEngine={ping,getStatuses,testConnection,directCommand,refreshAll,requestCommand,getRegistry:()=>registry,getDevice:id=>registry.devices.find(d=>d.id===id),applyObservedState:(id,state)=>{const d=registry.devices.find(x=>x.id===id);if(!d||typeof state!=='boolean')return;d.state=state;logEvent(d,'Observed change',state?'Device reported ON':'Device reported OFF');persist();render();},recordCommand:(id,action)=>{const d=registry.devices.find(x=>x.id===id);if(d)logEvent(d,'Command',`INF requested ${action.toUpperCase()}`);},recordObservedState:(id,state)=>{const d=registry.devices.find(x=>x.id===id);if(d&&typeof state==='boolean'){d.state=state;logEvent(d,'Observed change',state?'Device reported ON':'Device reported OFF');}},httpAdapter:{async request(url){if(!validUrl(url)||!url)throw new Error('A valid HTTP/HTTPS URL is required.');const response=await rawFetch(url);if(!response.ok)throw new Error(`HTTP ${response.status}`);return response;}}};
   document.addEventListener('DOMContentLoaded',()=>{ensureTools();bind();render();persist();hydrateFromIndexedDB();initPolling();});
   // app.js binds legacy listeners to the first-rendered cards; rebuild once after load so only engine listeners remain.
   window.addEventListener('load',()=>render());
