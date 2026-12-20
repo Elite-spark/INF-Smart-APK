@@ -1,0 +1,133 @@
+/* INF Security: live camera feed (front / rear), switch, record to phone, recordings list. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), F = window.INFFiles;
+  const section = $('security'), box = $('cam-viewport-box');
+  if (!section || !box || !F) return;
+  const title = $('cam-title-text'), overlay = box.querySelector('.cam-overlay-text'), msg = $('cam-message'), msgText = $('cam-message-text');
+  const recBtn = $('cam-rec-btn'), switchBtn = $('switch-cam-btn'), badge = $('cam-rec-badge'), filesBtn = $('cam-files-btn');
+  const video = document.createElement('video');
+  video.id = 'cam-video'; video.setAttribute('playsinline', ''); video.muted = true; video.autoplay = true;
+  box.insertBefore(video, box.firstChild);
+
+  let stream = null, facing = 'environment', busy = false, wantOn = false, rec = null, recName = '', recStart = 0, tick = null;
+
+  const label = () => (facing === 'user' ? 'CAM-02: Front Camera' : 'CAM-01: Rear Camera');
+  function setMsg(text, retry) {
+    msgText.textContent = text || ''; msg.hidden = !text; $('cam-retry-btn').hidden = !retry;
+  }
+  function friendly(e) {
+    const n = e && e.name;
+    if (n === 'NotAllowedError' || n === 'SecurityError') return 'Camera permission is blocked. Allow the camera for INF Smart in the phone settings, then press Try again.';
+    if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'No camera was found on this device.';
+    if (n === 'NotReadableError' || n === 'AbortError') return 'The camera is being used by another app. Close it and press Try again.';
+    return (e && e.message) || 'The camera could not be started.';
+  }
+  function updateButtons() {
+    recBtn.disabled = !stream || busy; recBtn.textContent = rec ? 'Stop' : 'Record'; recBtn.classList.toggle('is-recording', !!rec);
+    switchBtn.disabled = busy; badge.hidden = !rec; box.classList.toggle('cam-recording', !!rec);
+  }
+  function updateBadge() {
+    const s = Math.floor((Date.now() - recStart) / 1000);
+    badge.textContent = '● REC ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopTracks() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } video.srcObject = null; box.classList.remove('cam-live'); }
+
+  async function start() {
+    if (busy || stream) return; busy = true; wantOn = true; updateButtons();
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('The camera is not available in this view.');
+      setMsg('Starting camera…');
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      if (!wantOn) { s.getTracks().forEach(t => t.stop()); return; }
+      stream = s; video.srcObject = s; try { await video.play(); } catch (e) { /* autoplay will retry */ }
+      const tr = s.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
+      if (st.facingMode === 'user' || st.facingMode === 'environment') facing = st.facingMode;
+      box.classList.toggle('cam-front', facing === 'user'); box.classList.add('cam-live');
+      title.textContent = label();
+      overlay.textContent = 'LIVE STREAM • ' + (st.width && st.height ? st.width + '×' + st.height : 'HD') + ' INF-SECURE';
+      setMsg('');
+    } catch (e) { stream = null; setMsg(friendly(e), true); }
+    finally { busy = false; updateButtons(); }
+  }
+  async function stop() { wantOn = false; await stopRecording(); stopTracks(); updateButtons(); }
+  async function switchCamera() {
+    if (busy) return;
+    if (rec) { await stopRecording(); F.toast('Recording saved. Switching camera…'); }
+    facing = facing === 'user' ? 'environment' : 'user';
+    stopTracks(); await start();
+  }
+
+  function pickMime() {
+    if (!window.MediaRecorder) return '';
+    return ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  }
+  async function startRecording() {
+    if (rec || !stream) return;
+    if (!window.MediaRecorder) { F.toast('Video recording is not supported on this device.'); return; }
+    const mime = pickMime(), name = 'INF-CAM_' + F.stamp() + '.' + (/mp4/.test(mime) ? 'mp4' : 'webm');
+    let w, r;
+    try { w = await F.openWriter('Recordings', name, mime || 'video/webm'); } catch (e) { F.toast('Could not prepare the file: ' + (e.message || e), 6000); return; }
+    try { r = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 2500000 } : { videoBitsPerSecond: 2500000 }); }
+    catch (e) { F.toast('Could not start recording: ' + (e.message || e), 6000); return; }
+    r.ondataavailable = ev => { if (ev.data && ev.data.size) w.write(ev.data); };
+    r._writer = w; rec = r; recName = name; recStart = Date.now();
+    r.start(1000); updateBadge(); tick = setInterval(updateBadge, 500); updateButtons();
+  }
+  function stopRecording() {
+    return new Promise(resolve => {
+      if (!rec) { resolve(); return; }
+      const r = rec, w = r._writer; rec = null; clearInterval(tick); updateButtons();
+      r.onstop = async () => {
+        try {
+          const info = await w.close();
+          F.toast(w.native ? 'Video saved: ' + info.path + (info.dir === 'DOCUMENTS' ? ' (Documents)' : '') : 'Video downloaded: ' + recName, 5000);
+        } catch (e) { F.toast('Could not save the video: ' + (e.message || e), 7000); }
+        resolve();
+      };
+      try { r.stop(); } catch (e) { r.onstop(); }
+    });
+  }
+
+  /* ---- recordings dialog ---- */
+  const modal = $('rec-modal'), listBox = $('rec-list'), player = $('rec-player');
+  const fmtSize = b => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+  function closeModal() { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('home-modal-open'); player.pause(); player.hidden = true; player.removeAttribute('src'); }
+  async function openModal() {
+    modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('home-modal-open'); await renderList();
+  }
+  async function renderList() {
+    listBox.textContent = '';
+    if (!F.isNative()) { const p = document.createElement('p'); p.className = 'weather-note'; p.textContent = 'In a browser, recordings are downloaded to the Downloads folder. The list is available in the Android app.'; listBox.append(p); return; }
+    const items = (await F.list('Recordings')).filter(i => /\.(mp4|webm)$/i.test(i.name));
+    if (!items.length) { const p = document.createElement('p'); p.className = 'weather-note'; p.textContent = 'No recordings yet. Press Record on the camera to save one.'; listBox.append(p); return; }
+    items.forEach(it => {
+      const row = document.createElement('div'); row.className = 'rec-row';
+      const info = document.createElement('div'); info.className = 'rec-info';
+      const n = document.createElement('strong'); n.textContent = it.name;
+      const m = document.createElement('span'); m.textContent = fmtSize(it.size) + (it.mtime ? ' · ' + new Date(it.mtime).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '');
+      info.append(n, m);
+      const acts = document.createElement('div'); acts.className = 'rec-actions';
+      const mk = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cam-switch-btn'; b.textContent = text; b.addEventListener('click', fn); acts.append(b); };
+      mk('Play', () => { player.hidden = false; player.src = F.fileSrc(it.uri); player.play().catch(() => {}); });
+      mk('Share', () => F.share(it).catch(e => F.toast('Could not share: ' + (e.message || e))));
+      mk('Delete', async () => { if (!confirm('Delete this recording?\n' + it.name)) return; try { await F.remove(it); } catch (e) { F.toast('Could not delete: ' + (e.message || e)); } renderList(); });
+      row.append(info, acts); listBox.append(row);
+    });
+  }
+
+  /* ---- wiring ---- */
+  switchBtn.addEventListener('click', switchCamera);
+  recBtn.addEventListener('click', () => (rec ? stopRecording() : startRecording()));
+  $('cam-retry-btn').addEventListener('click', start);
+  filesBtn.addEventListener('click', openModal);
+  $('rec-close').addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+  const isActive = () => section.classList.contains('active');
+  new MutationObserver(() => { if (isActive()) start(); else if (stream || wantOn) stop(); }).observe(section, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stream) stop(); } else if (isActive()) start(); });
+  updateButtons();
+  if (isActive()) start();
+  window.INFCamera = { start, stop, switchCamera, startRecording, stopRecording, isRecording: () => !!rec, facing: () => facing };
+})();
