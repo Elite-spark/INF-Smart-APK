@@ -528,3 +528,27 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 .weather-note{margin:12px 0 0;font-size:10px;line-height:1.6;color:var(--muted)}
 .weather-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 @media(max-width:560px){.weather-stats{grid-template-columns:repeat(2,1fr)}.weather-temp-big{font-size:38px}}
+
+/* Security: live camera */
+#cam-viewport-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#cam-viewport-box.cam-front video{transform:scaleX(-1)}
+#cam-viewport-box .scanner-line,#cam-viewport-box .cam-grid-overlay,#cam-viewport-box .cam-overlay-text{z-index:2}
+.cam-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.cam-switch-btn:disabled{opacity:.5;cursor:default}
+.cam-switch-btn.is-recording{background:rgba(220,65,65,.25);border-color:rgba(255,100,100,.6);color:#ffb2b2}
+.cam-rec-badge{position:absolute;top:12px;right:12px;z-index:3;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.55);color:#ff7a7a;font-size:11px;font-weight:700;animation:recBlink 1.2s steps(2,start) infinite}
+@keyframes recBlink{to{opacity:.55}}
+.cam-message{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;font-size:12px;line-height:1.6;background:rgba(10,8,6,.72)}
+.cam-message[hidden],.cam-rec-badge[hidden]{display:none}
+.rec-player{width:100%;max-height:240px;border-radius:14px;background:#000;margin-bottom:12px}
+.rec-list{display:grid;gap:8px;max-height:46vh;overflow-y:auto}
+.rec-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line-soft);border-radius:13px;background:var(--glass-light)}
+.rec-info{display:grid;gap:3px;min-width:0}.rec-info strong{font-size:12px;overflow-wrap:anywhere}.rec-info span{font-size:10px;color:var(--muted)}
+.rec-actions{display:flex;gap:6px}
+/* Global toast */
+.inf-global-toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);z-index:9999;max-width:min(92vw,520px);padding:11px 16px;border-radius:14px;background:rgba(20,15,10,.92);border:1px solid var(--line);color:#fff;font-size:12px;line-height:1.5;text-align:center;opacity:0;pointer-events:none;transition:.25s}
+.inf-global-toast.show{opacity:1;transform:translate(-50%,0)}
+/* More: real data */
+.metric-sub{display:block;margin-top:6px;font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+#diag-summary{min-height:14px}
+.backup-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.backup-last{display:block;margin-bottom:10px}
