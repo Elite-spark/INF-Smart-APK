@@ -483,28 +483,7 @@ document.addEventListener('DOMContentLoaded', () => {
     calculateTotalPower();
 
     // --- 10. Security & Surveillance Logic ---
-    const realCams = [
-        { title: "CAM-01: Main Entrance", class: "cam-feed-1" },
-        { title: "CAM-02: Perimeter Gardens", class: "cam-feed-2" },
-        { title: "CAM-03: Living Lounge", class: "cam-feed-3" }
-    ];
-    let activeCamIdx = 0;
-    const switchCamBtn = document.getElementById('switch-cam-btn');
-    const camTitleText = document.getElementById('cam-title-text');
-    const camViewportBox = document.getElementById('cam-viewport-box');
-
-    if (camViewportBox) {
-        camViewportBox.classList.add(realCams[0].class);
-    }
-
-    if (switchCamBtn && camTitleText && camViewportBox) {
-        switchCamBtn.addEventListener('click', () => {
-            camViewportBox.classList.remove(realCams[activeCamIdx].class);
-            activeCamIdx = (activeCamIdx + 1) % realCams.length;
-            camTitleText.textContent = realCams[activeCamIdx].title;
-            camViewportBox.classList.add(realCams[activeCamIdx].class);
-        });
-    }
+    // Live camera feed, switching and recording: js/security-cam.js
 
     const lockButtons = document.querySelectorAll('.lock-toggle-btn');
     lockButtons.forEach(btn => {
@@ -833,36 +812,5 @@ document.addEventListener('DOMContentLoaded', () => {
     // Weather button and dialog are wired in js/weather.js
 
     // --- 12. Advanced Utilities & Diagnostics Logic ---
-    const runDiagBtn = document.getElementById('run-diag-btn');
-    const cpuLoadVal = document.getElementById('cpu-load-val');
-    const memLoadVal = document.getElementById('mem-load-val');
-    const resetStorageBtn = document.getElementById('reset-storage-btn');
-
-    if (runDiagBtn && cpuLoadVal && memLoadVal) {
-        runDiagBtn.addEventListener('click', () => {
-            runDiagBtn.textContent = 'Scanning Nodes...';
-            runDiagBtn.style.opacity = '0.7';
-
-            setTimeout(() => {
-                const randomCpu = (10 + Math.random() * 15).toFixed(1) + '%';
-                const randomMem = (2.2 + Math.random() * 0.5).toFixed(1) + ' GB / 8 GB';
-                cpuLoadVal.textContent = randomCpu;
-                memLoadVal.textContent = randomMem;
-                runDiagBtn.textContent = 'Diagnostics OK';
-                runDiagBtn.style.opacity = '1';
-                setTimeout(() => {
-                    runDiagBtn.textContent = 'Run Diagnostics';
-                }, 2500);
-            }, 1200);
-        });
-    }
-
-    if (resetStorageBtn) {
-        resetStorageBtn.addEventListener('click', () => {
-            if (confirm('Are you sure you want to reset all local settings and customized device names?')) {
-                localStorage.clear();
-                location.reload();
-            }
-        });
-    }
+    // Diagnostics, backup / restore and full reset: js/more-info.js
 });
