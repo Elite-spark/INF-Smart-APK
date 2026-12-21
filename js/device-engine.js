@@ -33,7 +33,7 @@
   function loadRegistry(){ try { const v=JSON.parse(localStorage.getItem(STORE_KEY)); if(v&&Array.isArray(v.rooms)&&Array.isArray(v.devices)) return normalize(v); } catch(e){} return structuredClone(seed); }
   function normalize(v){ if(!v.rooms.some(r=>r.id==='room-unassigned'))v.rooms.push({id:'room-unassigned',name:'Unassigned Devices',icon:'inbox',system:true}); v.devices.forEach(d=>{if(!v.rooms.some(r=>r.id===d.roomId))d.roomId='room-unassigned';}); return v; }
   function loadEvents(){try{const v=JSON.parse(localStorage.getItem(EVENT_KEY));return Array.isArray(v)?v.slice(-10):[];}catch(e){return[];}}
-  function openDB(){return new Promise(resolve=>{if(!('indexedDB'in window)){resolve(null);return;}const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('records'))db.createObjectStore('records');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null);});}
+  function openDB(){return new Promise(resolve=>{if(!('indexedDB'in window)){resolve(null);return;}const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('records'))db.createObjectStore('records');};req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db);};req.onerror=()=>resolve(null);});}
   async function persist(){if(window.__INF_RESETTING)return;localStorage.setItem(STORE_KEY,JSON.stringify(registry));const db=await dbPromise;if(db){try{const tx=db.transaction('records','readwrite');tx.objectStore('records').put(registry,'registry');tx.objectStore('records').put(events,'events');}catch(e){console.warn('INF IndexedDB save failed; localStorage fallback remains active.',e);}}}
   async function hydrateFromIndexedDB(){const db=await dbPromise;if(!db)return;try{const tx=db.transaction('records','readonly');const req=tx.objectStore('records').get('registry');req.onsuccess=()=>{const stored=req.result;if(stored&&!localStorage.getItem(STORE_KEY)){registry=normalize(stored);try{const ev=tx.objectStore('records').get('events');ev.onsuccess=()=>{if(Array.isArray(ev.result))events=ev.result.slice(-10);};}catch(e){}render();}};}catch(e){console.warn('INF IndexedDB restore unavailable; using localStorage.',e);}}
   function logEvent(device,kind,detail){if(window.__INF_RESETTING)return;events.push({at:new Date().toISOString(),deviceId:device.id,deviceName:device.name,kind,detail});events=events.slice(-10);localStorage.setItem(EVENT_KEY,JSON.stringify(events));persist();}
@@ -80,7 +80,7 @@
   const HOST_RE = /^(?:\d{1,3}(?:\.\d{1,3}){3}|[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9-]+)*)(?::\d{1,5})?$/i;
   let gated = false;
   function validHost(v){ if(!v)return true; if(!HOST_RE.test(v))return false; const h=v.split(':')[0]; if(/^\d{1,3}(\.\d{1,3}){3}$/.test(h))return h.split('.').every(n=>Number(n)<=255); return true; }
-  function fail(code,msg){ const e=new Error(msg); e.code=code; return e; }
+  function fail(code,msg,detail){ const e=new Error(msg); e.code=code; if(detail)e.detail=detail; return e; }
   function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
   function isLocalTarget(url){ try{ const h=new URL(url).hostname; return /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(h)||h.endsWith('.local')||h==='localhost'||!h.includes('.'); }catch(e){ return false; } }
   function isDirect(d){ return d.kind==='real' && !!(d.ip||d.onUrl||d.offUrl||d.stateUrl); }
@@ -97,9 +97,15 @@
   // Inside the Android app (Capacitor) requests go through the native HTTP layer: no CORS, no mixed-content, real timeouts.
   function isNative(){ try{ return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp); }catch(e){ return false; } }
   async function nativeJson(url){
-    let r;
-    try{ r=await window.Capacitor.Plugins.CapacitorHttp.request({url,method:'GET',connectTimeout:REQUEST_TIMEOUT,readTimeout:REQUEST_TIMEOUT}); }
-    catch(e){ const m=String((e&&(e.message||e.code))||e); throw /time/i.test(m)?fail('TIMEOUT','No reply from the device within 5 seconds'):fail('NETWORK','Cannot reach the device (wrong IP, or the phone is not on the same Wi-Fi)'); }
+    let r,last=null;
+    for(let attempt=0;attempt<2&&!r;attempt++){   // ESP32 based devices sometimes drop the very first connection
+      try{ r=await window.Capacitor.Plugins.CapacitorHttp.request({url,method:'GET',connectTimeout:8000,readTimeout:8000}); }
+      catch(e){ last=e; if(attempt===0)await delay(700); }
+    }
+    if(!r){
+      const m=String((last&&(last.message||last.code))||last)+' ['+url+']';
+      throw /time|after \d+ ?ms/i.test(m)?fail('TIMEOUT','The device did not answer in time',m):fail('NETWORK','Cannot reach the device (wrong IP, or the phone is not on the same Wi-Fi)',m);
+    }
     if(r.status===401||r.status===403)throw fail('AUTH','The device asks for a password (not supported yet)');
     if(r.status<200||r.status>=300)throw fail('HTTP',`The device answered HTTP ${r.status}`);
     let j=r.data; if(typeof j==='string'){ try{ j=JSON.parse(j); }catch(e){ throw fail('PARSE','The device reply is not valid JSON'); } }
@@ -125,7 +131,17 @@
     const gen=Number(j.gen)>=2?2:1; genCache.set(host,gen);
     return {gen,model:j.model||j.type||'Shelly',outputs:j.num_outputs,auth:!!(j.auth||j.auth_en)};
   }
-  async function resolveGen(d){ if(d.gen==='1'||d.gen==='2')return Number(d.gen); if(genCache.has(d.ip))return genCache.get(d.ip); return (await detectInfo(d.ip)).gen; }
+  // When /shelly cannot be read, ask the device in both dialects (legacy /relay and RPC) which one it speaks.
+  async function probeGen(host,ch){
+    const tries=[[1,`http://${host}/relay/${ch}`],[2,`http://${host}/rpc/Switch.GetStatus?id=${ch}`]];
+    for(const [g,u] of tries){ try{ if(typeof parseState(await getJson(u))==='boolean')return g; }catch(e){ if(e.code==='AUTH')throw e; } }
+    return 0;
+  }
+  async function resolveGen(d){
+    if(d.gen==='1'||d.gen==='2')return Number(d.gen); if(genCache.has(d.ip))return genCache.get(d.ip);
+    try{ return (await detectInfo(d.ip)).gen; }
+    catch(e){ if(e.code==='AUTH')throw e; const g=await probeGen(d.ip,Math.max(0,parseInt(d.channel,10)||0)); if(g){ genCache.set(d.ip,g); return g; } throw e; }
+  }
   async function resolveUrls(d){
     let on=d.onUrl,off=d.offUrl,state=d.stateUrl;
     if(d.ip&&!(on&&off&&state)){
@@ -169,7 +185,7 @@
     updateCardUI(d);
   }
   function markFailure(d,e,force){
-    const r=rt(d), network=(e.code==='NETWORK'||e.code==='TIMEOUT'); r.fails++; r.msg=e.message;
+    const r=rt(d), network=(e.code==='NETWORK'||e.code==='TIMEOUT'); r.fails++; r.msg=e.message+(e.detail?' · '+e.detail:'');
     const was=r.status;
     r.status=network?((force||r.fails>=2)?'offline':(was==='unknown'?'unknown':was)):'error';
     if(r.status!==was&&(r.status==='offline'||r.status==='error'))logEvent(d,'Connection',e.message);
@@ -222,15 +238,28 @@
     const res={ok:false,lines:[]}; const d={id:'__test',ip:v.ip,gen:v.gen,channel:v.channel,onUrl:v.onUrl,offUrl:v.offUrl,stateUrl:v.stateUrl};
     try{
       if(v.ip){
-        const info=await detectInfo(v.ip); res.gen=info.gen;
-        res.lines.push(`Found ${info.model} · ${info.gen===1?'Gen1':'Gen2+'}${info.outputs?` · ${info.outputs} outputs`:''}`);
-        if(info.auth)res.lines.push('Warning: this device has a password set. INF cannot send passwords yet.');
-        if(v.gen==='auto')d.gen=String(info.gen);
+        let info=null,derr=null;
+        try{ info=await detectInfo(v.ip); }catch(e){ derr=e; }
+        if(info){
+          res.gen=info.gen;
+          res.lines.push(`Found ${info.model} · ${info.gen===1?'Gen1':'Gen2+'}${info.outputs?` · ${info.outputs} outputs`:''}`);
+          if(info.auth)res.lines.push('Warning: this device has a password set. INF cannot send passwords yet.');
+          if(v.gen==='auto')d.gen=String(info.gen);
+        }else{
+          if(derr.code==='AUTH')throw derr;
+          if(v.onUrl&&v.offUrl&&v.stateUrl){ res.lines.push('The /shelly page could not be read ('+derr.message+'); testing your custom URLs instead.'); }
+          else{
+            const g=await probeGen(v.ip,Math.max(0,parseInt(v.channel,10)||0));
+            if(!g)throw derr;
+            res.gen=g; if(v.gen==='auto')d.gen=String(g);
+            res.lines.push(`The device did not answer /shelly, but it answers the ${g===1?'Gen1 (/relay)':'RPC'} address, so that one is used.`);
+          }
+        }
       }
       const u=await resolveUrls(d); if(!u.state)throw fail('CONFIG','Enter an IP address or a State URL first');
       const s=parseState(await getJson(u.state)); if(typeof s!=='boolean')throw fail('PARSE','Reply received, but no ON/OFF state was found in it');
       res.state=s; res.ok=true; res.lines.push(`State read OK · currently ${s?'ON':'OFF'}`);
-    }catch(e){ res.code=e.code; res.lines.push('Failed: '+e.message); res.hint=hintFor(e.code); }
+    }catch(e){ res.code=e.code; res.lines.push('Failed: '+e.message); if(e.detail)res.lines.push('Technical details: '+e.detail); res.hint=hintFor(e.code); }
     return res;
   }
   function readForm(){
