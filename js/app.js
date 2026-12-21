@@ -193,54 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 4. Weather: handled by js/weather.js (Open-Meteo, no API key) ---
 
 
-    // --- Music & Video Cards Integration (Independent YouTube Players) ---
-    const musicCardViewport = document.getElementById('music-card-viewport'); // المربع الذي يحتوي على الـ iframe داخل البطاقة
-    
-    // روابط يوتيوب الخاصة بالأزرار الثلاثة (قم بتغيير الـ IDs بالروابط التي تريدها لاحقاً)
-    const videoSources = {
-        piano: 'https://www.youtube.com/embed/KJSnjaeZdNk?si=URfbY9rQ3bjvgVbL?autoplay=1&enablejsapi=1',
-        violin: 'https://www.youtube.com/embed/LaVPQe8Zf9o?si=Y-fJipGwPr5JYLsF?autoplay=1&enablejsapi=1',
-        ambient: 'https://www.youtube.com/embed/-PlJnCb-9gI?si=q35_6uC8WGvJmcfB?autoplay=1&enablejsapi=1'
-    };
-
-    document.querySelectorAll('.mood-preset-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            // إزالة التفعيل عن بقية الأزرار وتفعيل الزر الحالي
-            document.querySelectorAll('.mood-preset-btn').forEach(item => item.classList.remove('active'));
-            btn.classList.add('active');
-
-            // معرف المود أو الزر (مثل piano, violin, ambient)
-            const moodKey = btn.dataset.mood || btn.getAttribute('data-mood');
-            const targetUrl = videoSources[moodKey] || videoSources['piano'];
-
-            // تحديث محتوى الـ iframe داخل بطاقة العرض لتشغيل الفيديو الخاص بالزر مباشرة
-            if (musicCardViewport) {
-                musicCardViewport.innerHTML = `
-                    <iframe width="100%" height="100%" 
-                        src="${targetUrl}" 
-                        title="YouTube video player" frameborder="0" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                        allowfullscreen style="border-radius: 12px; pointer-events: auto;">
-                    </iframe>`;
-            }
-        });
-    });
-    const autoAmbientToggle = document.getElementById('auto-ambient-toggle');
-    if (autoAmbientToggle) autoAmbientToggle.addEventListener('change', () => {
-        autoAmbientToggle.dataset.enabled = String(autoAmbientToggle.checked);
-    });
-    const previousTrackBtn = document.getElementById('prev-track-btn');
-    const nextTrackBtn = document.getElementById('next-track-btn');
-    if (previousTrackBtn) previousTrackBtn.addEventListener('click', () => {
-        const active = document.querySelector('.mood-preset-btn.active');
-        const items = [...document.querySelectorAll('.mood-preset-btn')];
-        if (items.length) items[(Math.max(0, items.indexOf(active) - 1) + items.length) % items.length].click();
-    });
-    if (nextTrackBtn) nextTrackBtn.addEventListener('click', () => {
-        const items = [...document.querySelectorAll('.mood-preset-btn')];
-        const active = items.indexOf(document.querySelector('.mood-preset-btn.active'));
-        if (items.length) items[(active + 1) % items.length].click();
-    });
+    // Music: js/music.js (INF Music Lounge)
 
     // --- 5. Zen Meditation Mode Trigger ---
     const zenTrigger = document.getElementById('zen-trigger');
