@@ -7,6 +7,7 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/music.css">
 </head>
 <body data-theme="beige-gold">
 
@@ -232,111 +233,72 @@
 
             <!-- 4. Music & Soundscapes Section (Audiophile Command Center) -->
             <!-- 4. Music & Soundscapes Section (Audiophile Command Center) -->
-            <section id="music" class="view-section">
+            <section id="music" class="view-section ml-scope">
                 <div class="music-dashboard-container">
                     <div class="music-top-bar">
                         <div class="ecosystem-info">
                             <div class="global-actions">
-                               <span class="power-icon"><i data-lucide="headphones"></i></span>
-                               <span class="badge-status music-badge">Acoustic Engine</span>
+                                <span class="power-icon"><i data-lucide="headphones"></i></span>
+                                <span class="badge-status music-badge">Acoustic Engine</span>
                             </div>
-                
-                            <h3>Soundscapes & Music AI Hub</h3>       
+                            <h3>Soundscapes &amp; Music AI Hub</h3>
                         </div>
                         <div class="global-power-widget music-status-widget">
                             <span class="power-icon"><i data-lucide="music-2"></i></span>
                             <div class="power-data">
-                                <span class="power-label">Audio Stream</span>
-                                <span class="power-val music-live-text">High-Res Spatial</span>
+                                <span class="power-label">Now Playing</span>
+                                <span class="power-val music-live-text" id="ml-now-text">Nothing playing</span>
                             </div>
                         </div>
-                        <a class="global-power-widget music-status-widget" href="https://elite-spark.github.io/YouTube_W_U/" aria-label="Open Music Page">
-                            <span class="power-icon"><i data-lucide="music"></i></span>
-                            <div class="power-data">
-                                <span class="power-label">Music Lounge</span>
-                                <span class="power-val music-live-text">INF-Music Lounge</span>
-                            </div>
-                        </a>
                     </div>
-
-                    <div class="music-bento-grid">
-                        <!-- Left Major Card: Active Audio Deck & Refined Waveform -->
-<!-- Left Major Card: Independent YouTube Video Deck & Smooth Waveform -->
-<div class="music-card main-player-card">
-    <div class="player-header" style="flex-direction: column; align-items: stretch; padding: 0; border: none;">
-        
-        <!-- YouTube Embedded Video Viewport (Replaces old album art & titles) -->
-        <div id="music-card-viewport" style="width: 100%; height: 215px; border-radius: 18px; overflow: hidden; background: #0a0c10; border: 2px solid var(--line);">
-            <iframe width="100%" height="100%" 
-                src="https://www.youtube.com/embed/4Tr0otuiQuU?enablejsapi=1" 
-                title="INF_Smart Cinematic Player" frameborder="0" 
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                allowfullscreen style="border-radius: 18px; pointer-events: auto;">
-            </iframe>
-        </div>
-
-    </div>
-
-    <!-- Continuous Ambient Waveform (Non-Music Reactive, smooth animation) -->
-    <div class="audio-waveform-container playing" id="waveform-bars" style="margin-top: 10px;">
-        <div class="sound-state">
-            <span class="sound-state-icon"><i data-lucide="audio-lines"></i></span>
-            <div><strong>Sound response</strong><small>Waiting for your rhythm</small></div>
-            <div class="mini-wave" aria-hidden="true">
-               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-               <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                    <div class="ml-lounge">
+                        <div class="ml-main-glass-panel">
+        <!-- Left half: fixed identity and avatar -->
+        <section class="ml-identity-panel">
+          <div class="ml-identity-topline">
+            <div class="ml-identity-heading">
+              <span class="ml-avatar-headphone" aria-label="Audio experience"><i data-lucide="headphones"></i></span>
+              <span class="ml-eyebrow">YOUR PERSONAL SOUNDSPACE</span>
+              <h1>INF <em>Music Lounge</em></h1>
+              <p class="ml-identity-subtitle">Let the music find its way.</p>
             </div>
-            <span class="power-icon"><i data-lucide="headphones"></i></span>
-        </div>
-    </div>
+            <div class="ml-live-status"><span class="ml-status-dot"></span><span id="mlLiveText">LOUNGE READY</span></div>
+          </div>
 
-    <!-- Hidden YouTube Container for API Safety -->
-    <div id="youtube-player-container" style="display:none;"></div>
-</div>
-
-                        <!-- Right Column Container -->
-                        <div class="music-right-column">
-
-                            <!-- Bottom Right: Equalizer & Ambient Autoplay Toggle -->
-                            <div class="music-card spatial-card">
-                        <div class="avatar-stage">
-            <div class="stage-orbit orbit-outer"></div>
-            <div class="stage-orbit orbit-inner"></div>
-            <div class="orbit-tick-ring"></div>
-            <div class="audio-ring" aria-hidden="true">
-              <span class="ring-bar b1"></span><span class="ring-bar b2"></span>
-              <span class="ring-bar b3"></span><span class="ring-bar b4"></span>
-              <span class="ring-bar b5"></span><span class="ring-bar b6"></span>
-              <span class="ring-bar b7"></span><span class="ring-bar b8"></span>
-              <span class="ring-bar b9"></span><span class="ring-bar b10"></span>
-              <span class="ring-bar b11"></span><span class="ring-bar b12"></span>
-              <span class="ring-bar b13"></span><span class="ring-bar b14"></span>
-              <span class="ring-bar b15"></span><span class="ring-bar b16"></span>
-              <span class="ring-bar b17"></span><span class="ring-bar b18"></span>
-              <span class="ring-bar b19"></span><span class="ring-bar b20"></span>
-              <span class="ring-bar b21"></span><span class="ring-bar b22"></span>
-              <span class="ring-bar b23"></span><span class="ring-bar b24"></span>
-              <span class="ring-bar b25"></span><span class="ring-bar b26"></span>
-              <span class="ring-bar b27"></span><span class="ring-bar b28"></span>
-              <span class="ring-bar b29"></span><span class="ring-bar b30"></span>
-              <span class="ring-bar b31"></span><span class="ring-bar b32"></span>
-              <span class="ring-bar b33"></span><span class="ring-bar b34"></span>
-              <span class="ring-bar b35"></span><span class="ring-bar b36"></span>
-              <span class="ring-bar b37"></span><span class="ring-bar b38"></span>
-              <span class="ring-bar b39"></span><span class="ring-bar b40"></span>
-              <span class="ring-bar b41"></span><span class="ring-bar b42"></span>
-              <span class="ring-bar b43"></span><span class="ring-bar b44"></span>
-              <span class="ring-bar b45"></span><span class="ring-bar b46"></span>
-              <span class="ring-bar b47"></span><span class="ring-bar b48"></span>
+          <div class="ml-avatar-stage">
+            <div class="ml-stage-orbit ml-orbit-outer"></div>
+            <div class="ml-stage-orbit ml-orbit-inner"></div>
+            <div class="ml-orbit-tick-ring"></div>
+            <div class="ml-audio-ring" aria-hidden="true">
+              <span class="ml-ring-bar ml-b1"></span><span class="ml-ring-bar ml-b2"></span>
+              <span class="ml-ring-bar ml-b3"></span><span class="ml-ring-bar ml-b4"></span>
+              <span class="ml-ring-bar ml-b5"></span><span class="ml-ring-bar ml-b6"></span>
+              <span class="ml-ring-bar ml-b7"></span><span class="ml-ring-bar ml-b8"></span>
+              <span class="ml-ring-bar ml-b9"></span><span class="ml-ring-bar ml-b10"></span>
+              <span class="ml-ring-bar ml-b11"></span><span class="ml-ring-bar ml-b12"></span>
+              <span class="ml-ring-bar ml-b13"></span><span class="ml-ring-bar ml-b14"></span>
+              <span class="ml-ring-bar ml-b15"></span><span class="ml-ring-bar ml-b16"></span>
+              <span class="ml-ring-bar ml-b17"></span><span class="ml-ring-bar ml-b18"></span>
+              <span class="ml-ring-bar ml-b19"></span><span class="ml-ring-bar ml-b20"></span>
+              <span class="ml-ring-bar ml-b21"></span><span class="ml-ring-bar ml-b22"></span>
+              <span class="ml-ring-bar ml-b23"></span><span class="ml-ring-bar ml-b24"></span>
+              <span class="ml-ring-bar ml-b25"></span><span class="ml-ring-bar ml-b26"></span>
+              <span class="ml-ring-bar ml-b27"></span><span class="ml-ring-bar ml-b28"></span>
+              <span class="ml-ring-bar ml-b29"></span><span class="ml-ring-bar ml-b30"></span>
+              <span class="ml-ring-bar ml-b31"></span><span class="ml-ring-bar ml-b32"></span>
+              <span class="ml-ring-bar ml-b33"></span><span class="ml-ring-bar ml-b34"></span>
+              <span class="ml-ring-bar ml-b35"></span><span class="ml-ring-bar ml-b36"></span>
+              <span class="ml-ring-bar ml-b37"></span><span class="ml-ring-bar ml-b38"></span>
+              <span class="ml-ring-bar ml-b39"></span><span class="ml-ring-bar ml-b40"></span>
+              <span class="ml-ring-bar ml-b41"></span><span class="ml-ring-bar ml-b42"></span>
+              <span class="ml-ring-bar ml-b43"></span><span class="ml-ring-bar ml-b44"></span>
+              <span class="ml-ring-bar ml-b45"></span><span class="ml-ring-bar ml-b46"></span>
+              <span class="ml-ring-bar ml-b47"></span><span class="ml-ring-bar ml-b48"></span>
             </div>
 
-            <div class="avatar-core">
-              <div class="core-halo"></div>
-              <svg class="infinity-art" viewBox="0 0 520 270" role="img" aria-label="Glowing three-dimensional infinity avatar">
+            <div class="ml-avatar-core">
+              <div class="ml-core-halo"></div>
+              <svg class="ml-infinity-art" viewBox="0 0 520 270" role="img" aria-label="Glowing three-dimensional infinity avatar">
                 <defs>
                   <linearGradient id="goldStroke" x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0" stop-color="var(--avatar-light)"/>
@@ -374,25 +336,125 @@
                   <circle cx="421" cy="185" r="2.7"/><circle cx="440" cy="145" r="2.4"/>
                 </g>
               </svg>
-              <div class="core-caption">INFINITE SOUND</div>
+              <div class="ml-core-caption">INFINITE SOUND · INFINITE MOOD</div>
             </div>
-            <div class="particle p1"></div><div class="particle p2"></div>
-            <div class="particle p3"></div><div class="particle p4"></div>
-            <div class="particle p5"></div><div class="particle p6"></div>
-            <div class="particle p7"></div><div class="particle p8"></div>
+            <div class="ml-particle ml-p1"></div><div class="ml-particle ml-p2"></div>
+            <div class="ml-particle ml-p3"></div><div class="ml-particle ml-p4"></div>
+            <div class="ml-particle ml-p5"></div><div class="ml-particle ml-p6"></div>
+            <div class="ml-particle ml-p7"></div><div class="ml-particle ml-p8"></div>
           </div>
 
-                            </div>
-                                                        <!-- Top Right: 3 Mood Profiles (Piano, Violin, Oriental Ambient) -->
-                            <div class="music-card mood-profiles-card">
-                                <h4 class="security-card-title">Psychological Soundscapes</h4>
-                                <div class="mood-buttons-grid">
-                                    <button class="mood-preset-btn active" data-mood="piano" data-yt="4Tr0otuiQuU"><i data-lucide="piano"></i> Melancholic Piano</button>
-                                    <button class="mood-preset-btn" data-mood="violin" data-yt="5qap5aO4i9A"><i data-lucide="music"></i> Cinematic Violin</button>
-                                    <button class="mood-preset-btn" data-mood="ambient" data-yt="jfKfPfyJRdk"><i data-lucide="leaf"></i> Deep Oriental Ambient</button>
-                                </div>
-                            </div>
-                        </div>
+           <div class="ml-avatar-footer">
+            <div class="ml-sound-state">
+              <span class="ml-sound-state-icon"><i data-lucide="audio-lines"></i></span>
+              <div><strong>Sound response</strong><small>Waiting for your rhythm</small></div>
+              <div class="ml-mini-wave" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="ml-mic-controls" role="group" aria-label="Microphone">
+                <button class="ml-mic-button ml-is-on" id="micOn" type="button" aria-label="Turn the microphone on" title="Microphone on"><i data-lucide="mic"></i><span>Mic</span></button>
+                <button class="ml-mic-button ml-is-off" id="micOff" type="button" aria-label="Turn the microphone off" title="Microphone off"><i data-lucide="mic-off"></i></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right half: dynamic music content -->
+        <section class="ml-content-panel" id="contentPanel">
+          <div class="ml-content-heading">
+            <span class="ml-eyebrow">CURATED FOR YOUR MOMENT</span>
+            <h2 id="contentTitle">Our Playlists</h2>
+          </div>
+
+          <div class="ml-content-scroll">
+            <div class="ml-playlist-grid" id="playlistGrid">
+              <button class="ml-playlist-card ml-playlist-romantic" data-playlist="romantic">
+                <span class="ml-playlist-image"><i data-lucide="heart"></i></span>
+                <span class="ml-playlist-info"><strong>Romantic</strong><small>Love in every note</small></span>
+                <span class="ml-playlist-count">120 songs</span>
+                <span class="ml-card-play"><i data-lucide="play"></i></span>
+              </button>
+              <button class="ml-playlist-card ml-playlist-relax" data-playlist="relax">
+                <span class="ml-playlist-image"><i data-lucide="waves"></i></span>
+                <span class="ml-playlist-info"><strong>Relax &amp; Chill</strong><small>Slow down, breathe</small></span>
+                <span class="ml-playlist-count">98 songs</span>
+                <span class="ml-card-play"><i data-lucide="play"></i></span>
+              </button>
+              <button class="ml-playlist-card ml-playlist-arabic" data-playlist="arabic">
+                <span class="ml-playlist-image"><i data-lucide="music-2"></i></span>
+                <span class="ml-playlist-info"><strong>Arabic Hits</strong><small>Sounds close to home</small></span>
+                <span class="ml-playlist-count">150 songs</span>
+                <span class="ml-card-play"><i data-lucide="play"></i></span>
+              </button>
+              <button class="ml-playlist-card ml-playlist-classic" data-playlist="classic">
+                <span class="ml-playlist-image"><i data-lucide="piano"></i></span>
+                <span class="ml-playlist-info"><strong>Classic Music</strong><small>Timeless compositions</small></span>
+                <span class="ml-playlist-count">85 songs</span>
+                <span class="ml-card-play"><i data-lucide="play"></i></span>
+              </button>
+              <button class="ml-playlist-card ml-playlist-feeling" data-playlist="feeling">
+                <span class="ml-playlist-image"><i data-lucide="flower-2"></i></span>
+                <span class="ml-playlist-info"><strong>Deep Feelings</strong><small>For the quieter hours</small></span>
+                <span class="ml-playlist-count">112 songs</span>
+                <span class="ml-card-play"><i data-lucide="play"></i></span>
+              </button>
+              <button class="ml-playlist-card ml-playlist-energy" data-playlist="energy">
+                <span class="ml-playlist-image"><i data-lucide="headphones"></i></span>
+                <span class="ml-playlist-info"><strong>Party Vibes</strong><small>Bring the energy</small></span>
+                <span class="ml-playlist-count">90 songs</span>
+                <span class="ml-card-play"><i data-lucide="play"></i></span>
+              </button>
+            </div>
+
+            <div class="ml-song-list ml-is-hidden" id="songList">
+              <div class="ml-list-toolbar">
+                <button class="ml-back-button" id="backToPlaylists" type="button"><i data-lucide="arrow-left"></i> Playlists</button>
+                <div class="ml-library-actions">
+                  <button class="ml-library-action" id="addYoutubeTrack" type="button"><i data-lucide="youtube"></i><span>YouTube</span></button>
+                  <button class="ml-library-action ml-file-import-label" id="importAudioTracks" type="button">
+                    <i data-lucide="folder-plus"></i><span>Import audio</span>
+                  </button>
+                  <input class="ml-audio-file-picker" id="audioFilePicker" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,audio/mpeg,audio/mp4,audio/wav,audio/ogg" multiple aria-label="Choose audio files">
+                </div>
+              </div>
+              <div class="ml-track-list" id="trackList">
+                <div class="ml-library-empty" id="libraryEmpty">
+                  <i data-lucide="music-4"></i>
+                  <strong>This playlist is waiting for music</strong>
+                  <span>Add a YouTube link or import audio files from this device</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ml-video-view ml-is-hidden" id="videoView">
+              <div class="ml-player-stage" id="playerStage">
+                <div class="ml-player-empty" id="playerEmpty">
+                  <div class="ml-video-art"><i data-lucide="audio-lines"></i></div>
+                  <span class="ml-video-label">INF AUDIO PLAYER</span>
+                  <span class="ml-video-note">Choose a track to begin listening</span>
+                </div>
+              </div>
+              <div class="ml-video-actions">
+                <button id="backToSongs" type="button"><i data-lucide="list-music"></i><span>Back to songs</span></button>
+                <button id="expandPlayer" type="button" aria-label="Expand player"><i data-lucide="maximize-2"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ml-persistent-player" id="persistentPlayer">
+            <div class="ml-now-playing-meta">
+              <div><strong id="nowPlayingTitle">Nothing playing</strong><small id="nowPlayingArtist">Choose a track from your library</small></div>
+              <span class="ml-source-chip" id="nowPlayingSource">READY</span>
+            </div>
+            <div class="ml-video-controls">
+              <button id="previousTrack" type="button" aria-label="Previous"><i data-lucide="skip-back"></i></button>
+              <button class="ml-control-main" id="togglePlayback" type="button" aria-label="Play or pause"><i data-lucide="play"></i></button>
+              <button id="nextTrack" type="button" aria-label="Next"><i data-lucide="skip-forward"></i></button>
+            </div>
+          </div>
+
+        </section>
+      </div>
                     </div>
                 </div>
             </section>
@@ -668,9 +730,32 @@
     
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="js/device-engine.js"></script>
+<div class="ml-scope" id="mlModalHost">
+    <div class="ml-track-modal ml-is-hidden" id="trackModal" role="dialog" aria-modal="true" aria-labelledby="trackModalTitle">
+    <div class="ml-track-modal-backdrop" data-close-modal></div>
+    <form class="ml-track-modal-card" id="youtubeTrackForm">
+      <button class="ml-modal-close" type="button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button>
+      <span class="ml-section-kicker">ADD TO YOUR LIBRARY</span>
+      <h3 id="trackModalTitle">Add a YouTube track</h3>
+      <p>Paste a YouTube video link. The video must allow embedding to play inside the lounge.</p>
+      <label for="youtubeTrackTitle">Track title</label>
+      <input id="youtubeTrackTitle" name="title" type="text" maxlength="100" placeholder="e.g. My favorite song" required>
+      <label for="youtubeTrackArtist">Artist (optional)</label>
+      <input id="youtubeTrackArtist" name="artist" type="text" maxlength="100" placeholder="Artist name">
+      <label for="youtubeTrackUrl">YouTube URL or video ID</label>
+      <input id="youtubeTrackUrl" name="url" type="text" maxlength="300" placeholder="https://www.youtube.com/watch?v=..." required>
+      <div class="ml-modal-actions">
+        <button class="ml-modal-cancel" type="button" data-close-modal>Cancel</button>
+        <button class="ml-modal-submit" type="submit"><i data-lucide="plus"></i> Add track</button>
+      </div>
+      <small class="ml-modal-hint" id="trackModalHint">Your track is saved in this browser or app installation.</small>
+    </form>
+  </div>
+</div>
     <script src="js/weather.js"></script>
     <script src="js/native.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/music.js"></script>
     <script src="js/security-cam.js"></script>
     <script src="js/more-info.js"></script>
     <script>window.addEventListener('load',()=>{if(window.lucide)window.lucide.createIcons();});</script>
