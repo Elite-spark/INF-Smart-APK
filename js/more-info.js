@@ -116,14 +116,15 @@
     } catch (e) { F.toast('Backup failed: ' + (e.message || e), 7000); }
     btn.disabled = false;
   }
-  function deleteDb() {
+  function deleteOne(name) {
     return new Promise(resolve => {
       if (!window.indexedDB) { resolve(); return; }
       let done = false; const fin = () => { if (!done) { done = true; resolve(); } };
-      try { const r = indexedDB.deleteDatabase('INFSmartLocal'); r.onsuccess = r.onerror = r.onblocked = fin; } catch (e) { fin(); }
+      try { const r = indexedDB.deleteDatabase(name); r.onsuccess = r.onerror = r.onblocked = fin; } catch (e) { fin(); }
       setTimeout(fin, 1500);
     });
   }
+  const deleteDb = names => Promise.all((names || ['INFSmartLocal']).map(deleteOne));
   async function restore(file) {
     let p;
     try { p = JSON.parse(await file.text()); } catch (e) { F.toast('This file is not a valid backup.', 6000); return; }
@@ -139,11 +140,11 @@
     await deleteDb(); location.reload();
   }
   async function resetAll() {
-    if (!confirm('Reset the panel to its default state and delete all saved data?\n\n• Devices, rooms and custom names\n• Theme and appearance settings\n• Saved weather location and backup history\n\nVideos and backup files saved in Documents/INF-Smart are NOT deleted.')) return;
+    if (!confirm('Reset the panel to its default state and delete all saved data?\n\n• Devices, rooms and custom names\n• Theme and appearance settings\n• Music library (playlists and imported songs)\n• Saved weather location and backup history\n\nVideos and backup files saved in Documents/INF-Smart are NOT deleted.')) return;
     window.__INF_RESETTING = true;
     try { localStorage.clear(); sessionStorage.clear(); } catch (e) { /* ignore */ }
     try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) { /* ignore */ }
-    await deleteDb(); location.reload();
+    await deleteDb(['INFSmartLocal', 'INFMusicLoungeLibrary']); location.reload();
   }
 
   /* ---- wiring ---- */
