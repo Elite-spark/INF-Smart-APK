@@ -412,9 +412,9 @@
                 <div class="ml-library-actions">
                   <button class="ml-library-action" id="addYoutubeTrack" type="button"><i data-lucide="youtube"></i><span>YouTube</span></button>
                   <button class="ml-library-action ml-file-import-label" id="importAudioTracks" type="button">
-                    <i data-lucide="folder-plus"></i><span>Import audio</span>
+                    <i data-lucide="folder-plus"></i><span>Import audio / video</span>
                   </button>
-                  <input class="ml-audio-file-picker" id="audioFilePicker" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,audio/mpeg,audio/mp4,audio/wav,audio/ogg" multiple aria-label="Choose audio files">
+                  <input class="ml-audio-file-picker" id="audioFilePicker" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.mp4,.m4v,.webm,.mov,.mkv" multiple aria-label="Choose audio or video files">
                 </div>
               </div>
               <div class="ml-track-list" id="trackList">
@@ -590,11 +590,11 @@
 
                             <!-- Shared Clock Display Controls: managed from INF-Smart Settings -->
                             <div class="settings-card clock-shared-settings">
-                                <h4 class="settings-section-title">Clock Display</h4>
-                                <p class="settings-sub-desc">The clock uses the dashboard theme, accent color and glass blur settings.</p>
+                                <h4 class="settings-section-title">Clock &amp; Music Display</h4>
+                                <p class="settings-sub-desc">The clock and the music page use the dashboard theme, accent color and glass blur settings. The two controls below apply to both.</p>
                                 <div class="clock-setting-row">
                                     <div class="slider-labels">
-                                        <span>Clock Glass Transparency</span>
+                                        <span>Glass Transparency (Clock &amp; Music)</span>
                                         <span id="clock-glass-value">24%</span>
                                     </div>
                                     <input id="clock-glass-opacity" class="mini-slider" type="range" min="0" max="50" step="1" value="24">
@@ -602,7 +602,7 @@
                                 <label class="clock-setting-switch">
                                     <span>
                                         <strong>Clear Glass</strong>
-                                        <small>Remove the clock card's tinted glass fill.</small>
+                                        <small>Remove the tinted glass fill from the clock card and the music panel.</small>
                                     </span>
                                     <input id="clock-clear-glass" type="checkbox">
                                 </label>
