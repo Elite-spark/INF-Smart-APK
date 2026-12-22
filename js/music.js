@@ -177,8 +177,8 @@
     }
     trackList.innerHTML = list.map((track) => `
       <button class="ml-track-row ${track.id === currentTrackId ? "ml-is-playing" : ""}" type="button" data-track-id="${escapeHTML(track.id)}">
-        <span class="ml-track-row-art"><i data-lucide="${track.source === "youtube" ? "youtube" : "music-2"}"></i></span>
-        <span class="ml-track-row-meta"><strong>${escapeHTML(track.title)}</strong><small>${escapeHTML(track.artist || (track.source === "youtube" ? "YouTube" : "Local audio"))}</small></span>
+        <span class="ml-track-row-art"><i data-lucide="${track.source === "youtube" ? "youtube" : (track.media === "video" ? "film" : "music-2")}"></i></span>
+        <span class="ml-track-row-meta"><strong>${escapeHTML(track.title)}</strong><small>${escapeHTML(track.artist || (track.source === "youtube" ? "YouTube" : (track.media === "video" ? "Local video" : "Local audio")))}</small></span>
         <span class="ml-track-row-duration">${escapeHTML(track.duration || "—:—")}</span>
         <i data-lucide="${track.id === currentTrackId && isPlaying ? "volume-2" : "play-circle"}"></i>
       </button>`).join("");
@@ -238,11 +238,12 @@
     if (importLabelText) importLabelText.textContent = "Importing…";
     try {
       for (const file of files) {
-        if (!file.type.startsWith("audio/") && !/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)) continue;
+        const isVideo = file.type.startsWith("video/") || /\.(mp4|m4v|webm|mov|mkv)$/i.test(file.name);
+        if (!isVideo && !file.type.startsWith("audio/") && !/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)) continue;
         const id = makeId();
         await saveAudioBlob(id, file);
         const title = file.name.replace(/\.[^.]+$/, "");
-        tracks.push({ id, playlist: currentPlaylist, source: "local", title, artist: "Local audio", duration: "—:—", addedAt: Date.now() });
+        tracks.push({ id, playlist: currentPlaylist, source: "local", media: isVideo ? "video" : "audio", title, artist: isVideo ? "Local video" : "Local audio", duration: "—:—", addedAt: Date.now() });
       }
       saveTrackMetadata();
       renderTrackList();
@@ -253,7 +254,7 @@
       importAudioTracks.classList.remove("ml-is-disabled");
       importAudioTracks.removeAttribute("aria-disabled");
       const importLabelText = importAudioTracks.querySelector("span");
-      if (importLabelText) importLabelText.textContent = "Import audio";
+      if (importLabelText) importLabelText.textContent = "Import audio / video";
     }
   });
 
@@ -285,8 +286,8 @@
   }
   function updateNowPlaying(track) {
     nowPlayingTitle.textContent = track.title;
-    nowPlayingArtist.textContent = track.artist || (track.source === "youtube" ? "YouTube" : "Local audio");
-    nowPlayingSource.textContent = track.source === "youtube" ? "YOUTUBE" : "LOCAL AUDIO";
+    nowPlayingArtist.textContent = track.artist || (track.source === "youtube" ? "YouTube" : (track.media === "video" ? "Local video" : "Local audio"));
+    nowPlayingSource.textContent = track.source === "youtube" ? "YOUTUBE" : (track.media === "video" ? "LOCAL VIDEO" : "LOCAL AUDIO");
   }
   async function ensureYoutubeAPI() {
     if (window.YT?.Player) return;
@@ -358,8 +359,8 @@
         const blob = await getAudioBlob(track.id);
         if (!blob) throw new Error("The original audio file is missing. Please import it again.");
         currentObjectUrl = URL.createObjectURL(blob);
-        playerStage.innerHTML = `<audio id="localAudioPlayer" controls autoplay playsinline preload="metadata"></audio>`;
-        currentAudio = playerStage.querySelector("audio");
+        playerStage.innerHTML = (track.media === "video" ? `<video id="localVideoPlayer" controls autoplay playsinline preload="metadata"></video>` : `<audio id="localAudioPlayer" controls autoplay playsinline preload="metadata"></audio>`);
+        currentAudio = playerStage.querySelector(track.media === "video" ? "video" : "audio");
         currentAudio.src = currentObjectUrl;
         currentAudio.addEventListener("play", () => { isPlaying = true; updatePlaybackButton(); });
         currentAudio.addEventListener("pause", () => { isPlaying = false; updatePlaybackButton(); });
@@ -370,7 +371,7 @@
           renderTrackList();
         });
         currentAudio.addEventListener("error", () => {
-          nowPlayingArtist.textContent = "This audio format could not be played by this browser.";
+          nowPlayingArtist.textContent = "This file format could not be played here (MP4 H.264, WebM, MP3, M4A, WAV and OGG are supported).";
         });
         const playPromise = currentAudio.play();
         if (playPromise?.catch) playPromise.catch(() => {
@@ -536,6 +537,14 @@
   window.addEventListener("pagehide", stopMicrophone);
 
   // ---- panel integration ---------------------------------------------------
+  function applyGlass() {
+    const value = localStorage.getItem("inf_clock_glass_opacity") || "24";
+    section.style.setProperty("--ml-glass", String(Number(value) || 0));
+    section.classList.toggle("ml-clear-glass", localStorage.getItem("inf_clock_clear_glass") === "1");
+  }
+  applyGlass();
+  window.addEventListener("inf-glass-change", applyGlass);
+  window.addEventListener("storage", applyGlass);
   const nowText = document.getElementById("ml-now-text");
   const liveText = document.getElementById("mlLiveText");
   function syncNowPlaying() {
