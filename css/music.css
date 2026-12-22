@@ -422,3 +422,11 @@
 .ml-scope .ml-mic-button.ml-is-on{color:var(--accent);border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 14px rgba(var(--accent-rgb),.25)}
 .ml-scope .ml-is-listening .ml-audio-ring{filter:drop-shadow(0 0 10px rgba(var(--accent-rgb),.45))}
 #mlModalHost .ml-track-modal{z-index:9000}
+
+/* ---- local video in the player ---- */
+.ml-scope .ml-player-stage video{display:block;width:100%;height:100%;border:0;background:#000;object-fit:contain}
+/* ---- glass transparency follows the panel setting (Settings > Clock & Music Display) ---- */
+#music{--ml-glass:24}
+#music .ml-main-glass-panel{background:var(--glass);background:color-mix(in srgb,var(--glass-heavy) calc(min(100,var(--ml-glass) * 2.8) * 1%),transparent)}
+#music.ml-clear-glass .ml-main-glass-panel{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+#music.ml-clear-glass .ml-playlist-card,#music.ml-clear-glass .ml-track-row,#music.ml-clear-glass .ml-avatar-footer,#music.ml-clear-glass .ml-persistent-player,#music.ml-clear-glass .ml-library-action{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
