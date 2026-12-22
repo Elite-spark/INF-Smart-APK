@@ -315,7 +315,8 @@ document.addEventListener('DOMContentLoaded', () => {
         let totalWatts = 0;
         const registry = window.INFDeviceEngine?.getRegistry();
         if (registry?.devices) {
-            registry.devices.forEach(device => { if (device.state) totalWatts += Number(device.wattage) || 0; });
+            const eng = window.INFDeviceEngine;
+            registry.devices.forEach(device => { totalWatts += eng && eng.effectiveWatts ? eng.effectiveWatts(device) : (device.state ? Number(device.wattage) || 0 : 0); });
         } else {
             deviceCards.forEach(card => {
                 const checkbox = card.querySelector('.dev-checkbox');
@@ -323,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
         if (totalPowerElement) {
-            totalPowerElement.textContent = `${totalWatts.toFixed(2)} W`;
+            totalPowerElement.textContent = totalWatts >= 1000 ? `${(totalWatts / 1000).toFixed(2)} kW` : `${totalWatts.toFixed(1)} W`;
         }
     }
     window.calculateTotalPower = calculateTotalPower;
@@ -585,12 +586,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (clockGlassValue) clockGlassValue.textContent = `${clockGlassSlider.value}%`;
             localStorage.setItem('inf_clock_glass_opacity', clockGlassSlider.value);
             syncClockSettings();
+            window.dispatchEvent(new CustomEvent('inf-glass-change'));
         });
     }
     if (clockClearGlass) {
         clockClearGlass.addEventListener('change', () => {
             localStorage.setItem('inf_clock_clear_glass', clockClearGlass.checked ? '1' : '0');
             syncClockSettings();
+            window.dispatchEvent(new CustomEvent('inf-glass-change'));
         });
     }
     // Fullscreen applies to the complete INF Smart dashboard, not the clock iframe.
