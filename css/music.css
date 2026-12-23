@@ -430,3 +430,10 @@
 #music .ml-main-glass-panel{background:var(--glass);background:color-mix(in srgb,var(--glass-heavy) calc(min(100,var(--ml-glass) * 2.8) * 1%),transparent)}
 #music.ml-clear-glass .ml-main-glass-panel{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 #music.ml-clear-glass .ml-playlist-card,#music.ml-clear-glass .ml-track-row,#music.ml-clear-glass .ml-avatar-footer,#music.ml-clear-glass .ml-persistent-player,#music.ml-clear-glass .ml-library-action{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* ---- delete a song / video ---- */
+.ml-scope .ml-track-item{position:relative}
+.ml-scope .ml-track-item .ml-track-row{width:100%;padding-right:62px}
+.ml-scope .ml-track-delete{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--glass-border);background:var(--glass-soft);color:var(--muted);cursor:pointer;transition:.2s}
+.ml-scope .ml-track-delete svg{width:16px;height:16px}
+.ml-scope .ml-track-delete:hover,.ml-scope .ml-track-delete:focus-visible{color:#ff8e8e;border-color:rgba(255,120,120,.55);background:rgba(220,65,65,.16)}
