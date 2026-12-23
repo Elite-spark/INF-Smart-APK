@@ -659,6 +659,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (Array.isArray(saved) && saved.length === 2) homeModes = saved;
     } catch (e) { console.warn('Home modes settings could not be loaded.', e); }
     const persistHomeModes = () => localStorage.setItem('inf_home_modes_v1', JSON.stringify(homeModes));
+    window.addEventListener('INF_DEVICE_DELETED', event => {
+        const removedId = event.detail && event.detail.id;
+        homeModes.forEach(mode => { mode.devices = mode.devices.filter(item => item.id !== removedId); });
+        persistHomeModes();
+        renderHomeModes();
+    });
     const showHomeToast = message => {
         if (!homeToast) return;
         homeToast.textContent = message;
