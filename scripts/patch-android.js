@@ -68,4 +68,21 @@ fs.writeFileSync(path.join(resDir, 'values-v28/styles.xml'),
     </style>
 </resources>
 `);
-console.log('patch-android: done (cleartext, signing, fullscreen)');
+// 4. Wall panel: keep the screen on while the app is open
+const actPath = path.join(app, 'src/main/java/com/inf/smart/MainActivity.java');
+let act = fs.readFileSync(actPath, 'utf8');
+if (!act.includes('FLAG_KEEP_SCREEN_ON')) {
+  must(act.includes('public class MainActivity extends BridgeActivity {}'), 'MainActivity template changed');
+  act = act.replace('import com.getcapacitor.BridgeActivity;', 'import android.os.Bundle;\nimport android.view.WindowManager;\nimport com.getcapacitor.BridgeActivity;')
+    .replace('public class MainActivity extends BridgeActivity {}',
+`public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // Wall panel: never let the screen turn off while the app is open
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+}`);
+  fs.writeFileSync(actPath, act);
+}
+console.log('patch-android: done (cleartext, signing, fullscreen, keep screen on)');
