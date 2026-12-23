@@ -176,16 +176,32 @@
       return;
     }
     trackList.innerHTML = list.map((track) => `
-      <button class="ml-track-row ${track.id === currentTrackId ? "ml-is-playing" : ""}" type="button" data-track-id="${escapeHTML(track.id)}">
-        <span class="ml-track-row-art"><i data-lucide="${track.source === "youtube" ? "youtube" : (track.media === "video" ? "film" : "music-2")}"></i></span>
+      <div class="ml-track-item"><button class="ml-track-row ${track.id === currentTrackId ? "ml-is-playing" : ""}" type="button" data-track-id="${escapeHTML(track.id)}">
+        <span class="ml-track-row-art"><i data-lucide="${track.source === "youtube" ? "circle-play" : (track.media === "video" ? "film" : "music-2")}"></i></span>
         <span class="ml-track-row-meta"><strong>${escapeHTML(track.title)}</strong><small>${escapeHTML(track.artist || (track.source === "youtube" ? "YouTube" : (track.media === "video" ? "Local video" : "Local audio")))}</small></span>
         <span class="ml-track-row-duration">${escapeHTML(track.duration || "—:—")}</span>
         <i data-lucide="${track.id === currentTrackId && isPlaying ? "volume-2" : "play-circle"}"></i>
-      </button>`).join("");
+      </button><button class="ml-track-delete" type="button" data-delete-track="${escapeHTML(track.id)}" aria-label="Delete ${escapeHTML(track.title)}" title="Delete"><i data-lucide="trash-2"></i></button></div>`).join("");
     if (window.lucide) window.lucide.createIcons({ root: trackList });
     trackList.querySelectorAll("[data-track-id]").forEach((row) => {
       row.addEventListener("click", () => playTrack(row.dataset.trackId));
     });
+    trackList.querySelectorAll("[data-delete-track]").forEach((btn) => {
+      btn.addEventListener("click", (event) => { event.stopPropagation(); deleteTrack(btn.dataset.deleteTrack); });
+    });
+  }
+
+  async function deleteTrack(id) {
+    const track = tracks.find((item) => item.id === id);
+    if (!track) return;
+    const kind = track.source === "youtube" ? "video link" : (track.media === "video" ? "video" : "song");
+    if (!confirm(`Delete this ${kind} from the library?\n\n${track.title}`)) return;
+    if (id === currentTrackId) stopCurrentPlayback();
+    tracks = tracks.filter((item) => item.id !== id);
+    if (track.source === "local") { try { await deleteAudioBlob(id); } catch (error) { console.warn("Could not remove the stored file.", error); } }
+    saveTrackMetadata();
+    renderTrackList();
+    updatePlaylistCounts();
   }
 
   function openTrackModal() {
