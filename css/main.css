@@ -392,7 +392,7 @@ body[data-current-theme="rose-quartz"]{
  --line:rgba(235,174,190,.29);--text:#FFF0F3;--muted:rgba(255,240,243,.68);--dock-bg:rgba(43,25,34,.84)
 }
 body[data-current-theme="arctic-silver"]{
- --bg-image:url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2200&q=85');--bg-overlay:rgba(15,20,29,.68);
+ --bg-image:url('https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=2200&q=85');--bg-overlay:rgba(15,20,29,.68);
  --glass:rgba(43,51,63,.60);--glass-light:rgba(235,242,250,.10);--glass-heavy:rgba(20,26,36,.84);
  --line:rgba(190,207,225,.29);--text:#F2F6FB;--muted:rgba(242,246,251,.68);--dock-bg:rgba(20,26,36,.86)
 }
