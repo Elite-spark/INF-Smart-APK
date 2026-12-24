@@ -41,6 +41,34 @@
             
             <!-- 1. Home Section -->
             <section id="home" class="view-section active">
+                <div class="bento-right-column home-right-column">
+                    <div class="security-top-bar">
+                    <div class="home-hero-heading">
+                        <div class="global-actions">
+                            <span class="power-icon"><i data-lucide="house"></i></span>
+                            <span class="badge-status">INF HOME</span>
+                        </div>
+                        <h3 class="sanctuary-title">Your Space. Your Balance.</h3>   
+                    </div>
+                        <div class="global-power-widget security-status-widget">
+                            <span class="power-icon"><i data-lucide="house"></i></span>
+                            <div class="power-data">
+                                <span class="power-label" id="inf-home-label">Your Home</span>
+                                <span class="power-val secure-text" id="inf-home-value">A More Beautiful way</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bento-card quick-toggles-card">
+                        <div class="home-actions-grid">
+                           <button class="zen-mode-btn home-action-btn" id="zen-trigger" type="button"><span class="zen-icon"><i data-lucide="sparkles"></i></span><span class="zen-text">Meditation</span><i data-lucide="arrow-up-right" class="action-arrow"></i></button>
+                           <button class="home-secondary-action" id="weather-trigger" type="button"><span class="home-action-icon"><i data-lucide="cloud-sun"></i></span><span><strong>Weather</strong><small id="weather-trigger-sub">View conditions</small></span><i data-lucide="arrow-up-right" class="action-arrow"></i></button>
+                           <button class="home-secondary-action home-modes-trigger" id="home-modes-trigger" type="button"><span class="home-action-icon"><i data-lucide="layers"></i></span><span><strong>Home Modes</strong><small>Three customizable modes</small></span><i data-lucide="arrow-up-right" class="action-arrow"></i></button>
+                        </div>
+                        <div class="home-hero-heading">
+                           <p class="sanctuary-desc">A calmer way to experience your home.</p>
+                        </div>
+                    </div>
+                </div>
                 <div class="bento-grid-container home-bento-grid">
                     <div class="bento-card sanctuary-card home-hero-card">
                         <div class="home-signature-panel" aria-label="INF signature and compact clock">
@@ -71,20 +99,6 @@
                     </div>
                 </div>
                 
-                <div class="bento-right-column home-right-column">
-                    <div class="bento-card quick-toggles-card">
-                        <div class="home-hero-heading">
-                           <span class="badge-status">INF HOME</span>
-                           <h3 class="sanctuary-title">Your Space. Your Balance.</h3>
-                           <p class="sanctuary-desc">A calmer way to experience your home.</p>
-                        </div>
-                        <div class="home-actions-grid">
-                           <button class="zen-mode-btn home-action-btn" id="zen-trigger" type="button"><span class="zen-icon"><i data-lucide="sparkles"></i></span><span class="zen-text">Meditation</span><i data-lucide="arrow-up-right" class="action-arrow"></i></button>
-                           <button class="home-secondary-action" id="weather-trigger" type="button"><span class="home-action-icon"><i data-lucide="cloud-sun"></i></span><span><strong>Weather</strong><small id="weather-trigger-sub">View conditions</small></span><i data-lucide="arrow-up-right" class="action-arrow"></i></button>
-                           <button class="home-secondary-action home-modes-trigger" id="home-modes-trigger" type="button"><span class="home-action-icon"><i data-lucide="layers"></i></span><span><strong>Home Modes</strong><small>Three customizable modes</small></span><i data-lucide="arrow-up-right" class="action-arrow"></i></button>
-                        </div>
-                    </div>
-                </div>
                 <div class="home-modal-backdrop" id="home-modes-modal" aria-hidden="true">
                     <section class="home-modes-dialog" role="dialog" aria-modal="true" aria-labelledby="home-modes-title">
                         <header class="home-modes-header"><div><span class="badge-status">PERSONALIZED CONTROL</span><h3 id="home-modes-title">Home Modes</h3><p>Configure two routines for your home.</p></div><button class="modal-close-btn" id="home-modes-close" type="button" aria-label="Close"><i data-lucide="x"></i></button></header>
@@ -123,19 +137,24 @@
                 <div class="devices-dashboard-container">
                     <div class="devices-top-bar">
                         <div class="ecosystem-info">
-                            <span class="badge-status">IoT Ecosystem</span>
+                            <div class="global-actions">
+                                <span class="power-icon"><i data-lucide="zap"></i></span>
+                                <span class="badge-status">IoT Ecosystem</span>
+                            </div>
                             <h3>Smart Command Center</h3>
                         </div>
+
+                        <div class="global-actions">
+                            <button type="button" class="master-btn" id="inf-add-room"><i data-lucide="folder-plus"></i> Add room</button>
+                            <button type="button" class="master-btn on-btn" id="inf-add-device"><i data-lucide="plus"></i> Add device</button>
+                        </div>
+
                         <div class="global-power-widget">
                             <span class="power-icon"><i data-lucide="zap"></i></span>
                             <div class="power-data">
                                 <span class="power-label">Total Power Draw</span>
                                 <span class="power-val" id="total-power">0.00 W</span>
                             </div>
-                        </div>
-                        <div class="global-actions">
-                            <button type="button" class="master-btn" id="inf-add-room"><i data-lucide="folder-plus"></i> Add room</button>
-                            <button type="button" class="master-btn on-btn" id="inf-add-device"><i data-lucide="plus"></i> Add device</button>
                         </div>
                     </div>
 
@@ -148,7 +167,10 @@
                 <div class="security-dashboard-container">
                     <div class="security-top-bar">
                         <div class="ecosystem-info">
-                            <span class="badge-status security-badge">Perimeter Defense</span>
+                            <div class="global-actions">
+                                <span class="power-icon"><i data-lucide="shield-check"></i></span>
+                                <span class="badge-status security-badge">Perimeter Defense</span>
+                            </div>
                             <h3>Security & Surveillance Center</h3>
                         </div>
                         <div class="global-power-widget security-status-widget">
@@ -241,7 +263,7 @@
                                 <span class="power-icon"><i data-lucide="headphones"></i></span>
                                 <span class="badge-status music-badge">Acoustic Engine</span>
                             </div>
-                            <h3>Soundscapes &amp; Music AI Hub</h3>
+                            <h3>Your Personal Soundspace</h3>
                         </div>
                         <div class="global-power-widget music-status-widget">
                             <span class="power-icon"><i data-lucide="music-2"></i></span>
@@ -257,8 +279,6 @@
         <section class="ml-identity-panel">
           <div class="ml-identity-topline">
             <div class="ml-identity-heading">
-              <span class="ml-avatar-headphone" aria-label="Audio experience"><i data-lucide="headphones"></i></span>
-              <span class="ml-eyebrow">YOUR PERSONAL SOUNDSPACE</span>
               <h1>INF <em>Music Lounge</em></h1>
               <p class="ml-identity-subtitle">Let the music find its way.</p>
             </div>
@@ -472,7 +492,10 @@
                     <!-- Top Settings Header Bar -->
                     <div class="settings-top-bar">
                         <div class="ecosystem-info">
-                            <span class="badge-status settings-badge">System Preferences</span>
+                            <div class="global-actions">
+                                <span class="power-icon"><i data-lucide="settings-2"></i></span>
+                                <span class="badge-status settings-badge">System Preferences</span>
+                            </div>
                             <h3>Customization & Aesthetics Hub</h3>
                         </div>
                         <div class="global-power-widget settings-status-widget">
@@ -625,7 +648,10 @@
                     <!-- Top More Header Bar -->
                     <div class="more-top-bar">
                         <div class="ecosystem-info">
-                            <span class="badge-status more-badge">Extended Utilities</span>
+                            <div class="global-actions">
+                                <span class="power-icon"><i data-lucide="wrench"></i></span>
+                                <span class="badge-status more-badge">Extended Utilities</span>
+                            </div>
                             <h3>Advanced System Diagnostics & Tools</h3>
                         </div>
                         <div class="global-power-widget more-status-widget">
