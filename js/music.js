@@ -582,6 +582,8 @@
   }).observe(section, { attributes: true, attributeFilter: ["class"] });
 
   window.INFMusic = {
+    play: (id) => playTrack(id, { navigateToVideo: false }),
+    stop: () => { currentAudio?.pause(); youtubePlayer?.pauseVideo?.(); },
     getTracks: () => tracks.slice(),
     nowPlaying: () => tracks.find((item) => item.id === currentTrackId) || null,
     isMicActive: () => micActive,
