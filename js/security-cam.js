@@ -125,9 +125,34 @@
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
   const isActive = () => section.classList.contains('active');
-  new MutationObserver(() => { if (isActive()) start(); else if (stream || wantOn) stop(); }).observe(section, { attributes: true, attributeFilter: ['class'] });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stream) stop(); } else if (isActive()) start(); });
+  new MutationObserver(() => { if (isActive()) start(); else if (!guarding && (stream || wantOn)) stop(); }).observe(section, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stream) stop(); } else if (isActive() || guarding) start(); });
+  /* ---- motion guard (used by Home Modes) ---- */
+  let guarding = false, guardTimer = null, prev = null, readyAt = 0, lastMotion = 0, autoRec = false;
+  const probe = document.createElement('video'); probe.muted = true; probe.playsInline = true;
+  const canvas = document.createElement('canvas'); canvas.width = 64; canvas.height = 48;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  async function watchFrame() {
+    if (!stream) { prev = null; if (!busy && !document.hidden) start(); return; }
+    if (probe.srcObject !== stream) { probe.srcObject = stream; prev = null; readyAt = Date.now() + 8000; probe.play().catch(() => {}); }
+    if (probe.readyState < 2) return;
+    ctx.drawImage(probe, 0, 0, 64, 48);
+    const data = ctx.getImageData(0, 0, 64, 48).data, gray = new Uint8Array(3072);
+    let changed = 0;
+    for (let i = 0; i < 3072; i++) { gray[i] = (data[i * 4] + data[i * 4 + 1] + data[i * 4 + 2]) / 3; if (prev && Math.abs(gray[i] - prev[i]) > 25) changed++; }
+    prev = gray;
+    const ratio = changed / 3072, now = Date.now();
+    if (now < readyAt) return;
+    if (ratio > 0.04 && ratio < 0.7) { lastMotion = now; if (!rec) { autoRec = true; await startRecording(); } }
+    else if (rec && autoRec && now - lastMotion > 15000) { autoRec = false; await stopRecording(); }
+  }
+  function guard(on) {
+    if (on === guarding) return;
+    guarding = on; clearInterval(guardTimer);
+    if (on) { prev = null; readyAt = Date.now() + 8000; start(); guardTimer = setInterval(watchFrame, 500); }
+    else { probe.srcObject = null; autoRec = false; if (!isActive()) stop(); else stopRecording(); }
+  }
   updateButtons();
   if (isActive()) start();
-  window.INFCamera = { start, stop, switchCamera, startRecording, stopRecording, isRecording: () => !!rec, facing: () => facing };
+  window.INFCamera = { guard, isGuarding: () => guarding, start, stop, switchCamera, startRecording, stopRecording, isRecording: () => !!rec, facing: () => facing };
 })();
