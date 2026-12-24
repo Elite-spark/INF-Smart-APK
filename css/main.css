@@ -570,3 +570,19 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 .inf-scan-item{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line-soft);border-radius:12px;background:var(--glass-light)}
 .inf-scan-head{display:grid;gap:3px;min-width:0}.inf-scan-head small{color:var(--muted);font-size:10px;overflow-wrap:anywhere}
 .inf-scan-actions{display:flex;gap:6px;flex-wrap:wrap}.inf-scan-actions .master-btn{padding:7px 12px;font-size:11px}
+
+/* Home Modes */
+.inf-mode-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.inf-mode-btn,.inf-mode-row,.inf-mode-watch,.inf-icon-grid button{font:inherit;color:inherit;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px}
+.inf-mode-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;font-weight:600}
+.inf-mode-btn.active,.inf-icon-grid button.active{border-color:var(--accent-color,#D4AF37);box-shadow:0 0 0 1px var(--accent-color,#D4AF37) inset}
+.inf-mode-watch{width:100%;padding:8px;margin-bottom:12px;color:#ff8a80}
+.inf-mode-watch[hidden]{display:none}
+.inf-mode-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;width:100%;padding:14px;margin-bottom:8px;text-align:left}
+#home-mode-editor:not([hidden]){display:flex;flex-direction:column;gap:8px;max-height:65vh;overflow-y:auto}
+#home-mode-editor>*{flex-shrink:0}
+.inf-icon-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.inf-icon-grid button{padding:9px 0}
+.inf-mode-device{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
+.inf-mode-select{font:inherit;padding:8px;border-radius:10px;background:#2a2118;color:#f5ead8;border:1px solid rgba(255,255,255,.2)}
+#home-modes-list[hidden],#home-mode-editor[hidden]{display:none!important}
