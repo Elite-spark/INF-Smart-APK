@@ -27,11 +27,39 @@
     return status === 'online' && d.state === (item.state === 'on') ? '' : d.name;
   }
 
+  /* ---- pre-mode snapshot, so a mode can be cancelled ---- */
+  const SNAP = 'inf_mode_snapshot_v1';
+  function remember(mode) {
+    const snap = read(SNAP) || { states: {}, music: false };
+    mode.devices.forEach(item => { const d = engine().getDevice(item.id); if (d && !(item.id in snap.states)) snap.states[item.id] = d.state ? 'on' : 'off'; });
+    if (mode.music && mode.music !== 'stop') snap.music = true;
+    localStorage.setItem(SNAP, JSON.stringify(snap));
+  }
+  async function cancel() {
+    if (running || !localStorage.getItem('inf_active_mode')) return;
+    running = true; toast('Cancelling mode…');
+    try {
+      const snap = read(SNAP) || { states: {}, music: false };
+      window.INFCamera?.guard(false);
+      if (snap.music) window.INFMusic?.stop();
+      const items = Object.entries(snap.states).map(([id, state]) => ({ id, state }));
+      const results = await Promise.all(items.map(sendToDevice));
+      const left = items.filter((item, i) => results[i]);
+      if (left.length) { // keep what failed so Cancel can be tapped again
+        localStorage.setItem(SNAP, JSON.stringify({ states: Object.fromEntries(left.map(x => [x.id, x.state])), music: false }));
+        toast(`Not restored: ${results.filter(Boolean).join(', ')}. Tap Cancel again to retry.`);
+      } else {
+        localStorage.removeItem(SNAP); localStorage.removeItem('inf_active_mode'); toast('Mode cancelled. Previous state restored.');
+      }
+    } finally { running = false; renderHome(); if (modal.classList.contains('open') && !list.hidden) renderList(); }
+  }
+
   async function activate(id) {
     const mode = modes.find(m => m.id === id);
     if (!mode || running) return;
     running = true; toast(`${mode.name}: applying…`);
     try {
+      remember(mode);
       // Music first, so it starts while the tap still counts as a user gesture.
       if (mode.music === 'stop') window.INFMusic?.stop();
       else if (mode.music) window.INFMusic?.play(mode.music);
@@ -54,8 +82,21 @@
     const active = localStorage.getItem('inf_active_mode');
     modes.forEach(m => { const b = btn('inf-mode-btn' + (m.id === active ? ' active' : ''), '', () => activate(m.id)); b.append(ico(m.icon), el('span', '', m.name)); bar.append(b); });
     watch.hidden = !window.INFCamera?.isGuarding();
-    icons();
+    icons(); renderStatus();
   }
+  function renderStatus() {
+    const real = allDevices().filter(d => d.ip || d.onUrl || d.offUrl);
+    const states = engine()?.getStatuses() || [];
+    const down = real.filter(d => ['offline', 'error'].includes(states.find(s => s.id === d.id)?.status));
+    const on = real.filter(d => d.state && !down.includes(d)).length;
+    const mode = modes.find(m => m.id === localStorage.getItem('inf_active_mode'));
+    const parts = [real.length ? `${on} ${on === 1 ? 'device' : 'devices'} on` : 'No connected devices'];
+    if (window.INFCamera?.isGuarding()) parts.push('Motion watch');
+    if (down.length) parts.push(`${down.length} unreachable`);
+    $('inf-home-label').textContent = mode ? `${mode.name} active` : 'Your Home';
+    $('inf-home-value').textContent = parts.join(' · ');
+  }
+  setInterval(renderStatus, 2000);
 
   /* ---- customize dialog ---- */
   const modal = $('home-modes-modal'), list = $('home-modes-list'), editor = $('home-mode-editor');
@@ -70,6 +111,9 @@
       row.append(ico(m.icon), el('strong', '', m.name), el('small', '', extra), ico('pencil'));
       list.append(row);
     });
+    const stopBtn = btn('inf-mode-cancel', 'Cancel active mode', cancel);
+    stopBtn.disabled = !localStorage.getItem('inf_active_mode');
+    list.append(stopBtn);
     icons();
   }
   function select(options, value, onChange) {
