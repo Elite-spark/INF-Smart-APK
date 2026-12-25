@@ -598,10 +598,11 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 .inf-extras button{font:inherit;color:inherit;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);cursor:pointer}
 .inf-type-fields{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 
-.inf-sec-btn,.inf-sec-toggle{font:inherit;color:inherit;cursor:pointer;padding:10px 14px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
-.inf-sec-toggle{min-width:64px;margin:0}.inf-sec-toggle.on{background:var(--accent-color,#D4AF37);color:#1c140b;font-weight:700}
-.inf-sec-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}.inf-sec-row small{display:block;opacity:.6}
-#emergency-card-box{display:flex;flex-direction:column;gap:4px}
+.inf-sec-btn{font:inherit;color:inherit;cursor:pointer;padding:10px 14px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+.inf-sec-head{display:flex;justify-content:space-between;align-items:center}
+.inf-sec-gear{display:flex;align-items:center;gap:4px;font:inherit;font-size:12px;color:inherit;background:none;border:0;opacity:.7;cursor:pointer}.inf-sec-gear svg{width:16px;height:16px}
+.lock-toggle-btn.inf-on{background:var(--accent-color,#D4AF37)!important;color:#1c140b!important;border-color:transparent!important}
+#emergency-card-box .inf-view-btn{background:rgba(212,175,55,.15)!important;color:var(--accent-color,#D4AF37)!important;border-color:rgba(212,175,55,.4)!important}
 .inf-sec-back{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:16px}
 .inf-sec-box{width:min(460px,100%);max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:20px;background:#231b13;color:#f5ead8;border:1px solid rgba(212,175,55,.4)}
 .inf-sec-box>*{flex-shrink:0}.inf-sec-box input,.inf-sec-box>select{font:inherit;padding:10px;border-radius:10px;background:#2f261c;color:#f5ead8;border:1px solid rgba(255,255,255,.2)}
