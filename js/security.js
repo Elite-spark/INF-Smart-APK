@@ -85,7 +85,7 @@
   function apply() {
     save(); window.INFCamera.guard(cfg.alert || cfg.record);
     if (!cfg.alert) silence();
-    for (const [key, b] of [['alert', alertBtn], ['record', recordBtn]]) { b.textContent = cfg[key] ? 'On' : 'Off'; b.classList.toggle('on', cfg[key]); }
+    for (const [key, b] of [['alert', alertBtn], ['record', recordBtn]]) { b.textContent = cfg[key] ? 'On' : 'Off'; b.classList.toggle('inf-on', cfg[key]); b.classList.toggle('unlocked-state', cfg[key]); }
     const on = [cfg.alert && 'Alert', cfg.record && 'Recording'].filter(Boolean);
     if (status) status.textContent = on.length ? on.join(' + ') + ' armed' : 'Disarmed';
   }
@@ -94,13 +94,18 @@
   async function set(alert, record) { if (lowers(alert, record) && !await unlock()) return false; cfg.alert = alert; cfg.record = record; apply(); return true; }
 
   /* ---- page ---- */
-  const row = (title, sub, b) => el('div', { className: 'inf-sec-row' }, el('div', {}, el('h5', { textContent: title }), el('small', { textContent: sub })), b);
-  const alertBtn = btn('Off', () => set(!cfg.alert, cfg.record), 'inf-sec-toggle'), recordBtn = btn('Off', () => set(cfg.alert, !cfg.record), 'inf-sec-toggle');
-  const card = document.querySelector('#security .access-card');
-  card.replaceChildren(el('h4', { className: 'security-card-title', textContent: 'Motion Protection' }),
-    row('Motion alert', 'Siren and device actions', alertBtn), row('Motion recording', 'Video with sound', recordBtn), btn('Settings & PIN', settings));
-  $('emergency-card-box').replaceChildren(el('h4', { className: 'security-card-title', textContent: 'Recordings' }),
-    el('small', { textContent: 'Stored privately inside the app.' }), btn('View recordings', async () => { if (await unlock()) window.INFCamera.openRecordings(); }));
+  const icon = name => { const i = el('i'); i.setAttribute('data-lucide', name); return i; };
+  const row = (name, title, sub, b) => el('div', { className: 'lock-item' }, el('div', { className: 'lock-info' }, el('span', { className: 'lock-icon' }, icon(name)),
+    el('div', {}, el('h5', { textContent: title }), el('span', { className: 'lock-sub', textContent: sub }))), b);
+  const alertBtn = btn('Off', () => set(!cfg.alert, cfg.record), 'lock-toggle-btn'), recordBtn = btn('Off', () => set(cfg.alert, !cfg.record), 'lock-toggle-btn');
+  const gear = btn('', settings, 'inf-sec-gear'); gear.append(icon('settings'), ' PIN');
+  document.querySelector('#security .access-card').replaceChildren(
+    el('div', { className: 'inf-sec-head' }, el('h4', { className: 'security-card-title', textContent: 'Motion Protection' }), gear),
+    el('div', { className: 'locks-list' }, row('siren', 'Motion Alert', 'Siren • Device actions', alertBtn), row('video', 'Motion Recording', 'Video • With sound', recordBtn)));
+  const view = btn('View recordings', async () => { if (await unlock()) window.INFCamera.openRecordings(); }, 'lockdown-btn inf-view-btn');
+  $('emergency-card-box').replaceChildren(el('div', { className: 'emergency-content' }, el('div', { className: 'emergency-icon-box' }, icon('film')),
+    el('div', {}, el('h4', { className: 'security-card-title', textContent: 'Recordings' }), el('p', { className: 'emergency-desc', textContent: 'Saved privately inside the app.' }))), view);
+  window.lucide?.createIcons();
   $('cam-files-btn').hidden = true;
   const status = document.querySelector('#security .security-status-widget .power-val');
   document.querySelectorAll('#security span').forEach(s => { if (/^(Motion Sensors|Night Vision)/.test(s.textContent.trim())) s.remove(); });
