@@ -31,6 +31,7 @@
   const SNAP = 'inf_mode_snapshot_v1';
   function remember(mode) {
     const snap = read(SNAP) || { states: {}, music: false };
+    snap.security = snap.security || [window.INFSecurity.cfg.alert, window.INFSecurity.cfg.record];
     mode.devices.forEach(item => { const d = engine().getDevice(item.id); if (d && !(item.id in snap.states)) snap.states[item.id] = d.state ? 'on' : 'off'; });
     if (mode.music && mode.music !== 'stop') snap.music = true;
     localStorage.setItem(SNAP, JSON.stringify(snap));
@@ -40,7 +41,7 @@
     running = true; toast('Cancelling mode…');
     try {
       const snap = read(SNAP) || { states: {}, music: false };
-      window.INFCamera?.guard(false);
+      if (snap.security && !await window.INFSecurity.set(...snap.security)) return;
       if (snap.music) window.INFMusic?.stop();
       const items = Object.entries(snap.states).map(([id, state]) => ({ id, state }));
       const results = await Promise.all(items.map(sendToDevice));
@@ -57,13 +58,15 @@
   async function activate(id) {
     const mode = modes.find(m => m.id === id);
     if (!mode || running) return;
+    const sec = window.INFSecurity, want = sec.wanted(mode.camera);
+    if (want && sec.lowers(...want) && !await sec.unlock()) return;
     running = true; toast(`${mode.name}: applying…`);
     try {
       remember(mode);
       // Music first, so it starts while the tap still counts as a user gesture.
       if (mode.music === 'stop') window.INFMusic?.stop();
       else if (mode.music) window.INFMusic?.play(mode.music);
-      window.INFCamera?.guard(mode.camera === 'motion');
+      if (want) await sec.set(...want);
       localStorage.setItem('inf_active_mode', id); renderHome();
       const results = (await Promise.all(mode.devices.map(sendToDevice))).filter(r => r !== null);
       const failed = results.filter(Boolean);
@@ -75,7 +78,7 @@
 
   /* ---- home buttons ---- */
   const anchor = document.querySelector('#home .home-actions-grid');
-  const bar = el('div', 'inf-mode-bar'), watch = btn('inf-mode-watch', 'Motion watch is on · Tap to stop', () => { window.INFCamera?.guard(false); renderHome(); });
+  const bar = el('div', 'inf-mode-bar'), watch = btn('inf-mode-watch', 'Motion watch is on · Tap to stop', () => { window.INFSecurity.set(false, false).then(renderHome); });
   anchor.before(bar, watch);
   function renderHome() {
     bar.textContent = '';
@@ -107,7 +110,7 @@
     editor.hidden = true; list.hidden = false; list.textContent = '';
     modes.forEach(m => {
       const row = btn('inf-mode-row', '', () => edit(m));
-      const extra = [`${m.devices.length} devices`, m.camera === 'motion' && 'camera', m.music && 'music'].filter(Boolean).join(' · ');
+      const extra = [`${m.devices.length} devices`, m.camera !== 'off' && 'security', m.music && 'music'].filter(Boolean).join(' · ');
       row.append(ico(m.icon), el('strong', '', m.name), el('small', '', extra), ico('pencil'));
       list.append(row);
     });
@@ -135,7 +138,7 @@
       }));
       devices.append(row);
     });
-    const camera = select([['off', 'Camera off'], ['motion', 'Record when motion is detected']], draft.camera, v => draft.camera = v);
+    const camera = select([['off', 'No change'], ['alert', 'Motion alert'], ['motion', 'Motion recording'], ['both', 'Alert and recording'], ['disarm', 'Turn protection off']], draft.camera, v => draft.camera = v);
     const songs = (window.INFMusic?.getTracks() || []).map(t => [t.id, 'Play: ' + (t.title || t.name || 'Untitled')]);
     const music = select([['', 'No change'], ['stop', 'Stop music'], ...songs], draft.music, v => draft.music = v);
     const label = t => el('label', 'mode-field-label', t);
@@ -153,8 +156,6 @@
   modal.addEventListener('click', e => { if (e.target === modal) open(false); });
 
   // Resume motion watch after a restart or power cut.
-  const last = modes.find(m => m.id === localStorage.getItem('inf_active_mode'));
-  if (last?.camera === 'motion') window.INFCamera?.guard(true);
-  renderHome();
+    renderHome();
   window.INFModes = { activate, getModes: () => JSON.parse(JSON.stringify(modes)) };
 })();
