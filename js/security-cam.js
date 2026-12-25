@@ -38,7 +38,8 @@
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('The camera is not available in this view.');
       setMsg('Starting camera…');
-      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      const video = { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } };
+      const s = await navigator.mediaDevices.getUserMedia({ video, audio: true }).catch(() => navigator.mediaDevices.getUserMedia({ video, audio: false }));
       if (!wantOn) { s.getTracks().forEach(t => t.stop()); return; }
       stream = s; video.srcObject = s; try { await video.play(); } catch (e) { /* autoplay will retry */ }
       const tr = s.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
@@ -81,6 +82,11 @@
       r.onstop = async () => {
         try {
           const info = await w.close();
+          const dur = JSON.parse(localStorage.getItem('inf_rec_dur') || '{}'); dur[recName] = Math.round((Date.now() - recStart) / 1000); localStorage.setItem('inf_rec_dur', JSON.stringify(dur));
+          if (w.native) { // drop the oldest private recordings above the limit
+            const old = (await F.list('Recordings')).filter(i => i.dir === 'DATA').sort((a, b) => b.mtime - a.mtime).slice(window.INFSecurity.cfg.keep);
+            for (const item of old) await F.remove(item);
+          }
           F.toast(w.native ? 'Video saved: ' + info.path + (info.dir === 'DOCUMENTS' ? ' (Documents)' : '') : 'Video downloaded: ' + recName, 5000);
         } catch (e) { F.toast('Could not save the video: ' + (e.message || e), 7000); }
         resolve();
@@ -105,7 +111,8 @@
       const row = document.createElement('div'); row.className = 'rec-row';
       const info = document.createElement('div'); info.className = 'rec-info';
       const n = document.createElement('strong'); n.textContent = it.name;
-      const m = document.createElement('span'); m.textContent = fmtSize(it.size) + (it.mtime ? ' · ' + new Date(it.mtime).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '');
+      const m = document.createElement('span'); const sec = JSON.parse(localStorage.getItem('inf_rec_dur') || '{}')[it.name];
+      m.textContent = (sec ? sec + ' s · ' : '') + fmtSize(it.size) + (it.mtime ? ' · ' + new Date(it.mtime).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '');
       info.append(n, m);
       const acts = document.createElement('div'); acts.className = 'rec-actions';
       const mk = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cam-switch-btn'; b.textContent = text; b.addEventListener('click', fn); acts.append(b); };
@@ -134,7 +141,7 @@
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   async function watchFrame() {
     if (!stream) { prev = null; if (!busy && !document.hidden) start(); return; }
-    if (probe.srcObject !== stream) { probe.srcObject = stream; prev = null; readyAt = Date.now() + 8000; probe.play().catch(() => {}); }
+    if (probe.srcObject !== stream) { probe.srcObject = stream; prev = null; probe.play().catch(() => {}); }
     if (probe.readyState < 2) return;
     ctx.drawImage(probe, 0, 0, 64, 48);
     const data = ctx.getImageData(0, 0, 64, 48).data, gray = new Uint8Array(3072);
@@ -143,16 +150,17 @@
     prev = gray;
     const ratio = changed / 3072, now = Date.now();
     if (now < readyAt) return;
-    if (ratio > 0.04 && ratio < 0.7) { lastMotion = now; if (!rec) { autoRec = true; await startRecording(); } }
-    else if (rec && autoRec && now - lastMotion > 15000) { autoRec = false; await stopRecording(); }
+    const cfg = window.INFSecurity.cfg;
+    if (ratio > cfg.sensitivity && ratio < 0.7) { lastMotion = now; window.INFSecurity.motion(); if (cfg.record && !rec) { autoRec = true; await startRecording(); } }
+    else if (rec && autoRec && (!cfg.record || now - lastMotion > 15000)) { autoRec = false; await stopRecording(); }
   }
   function guard(on) {
     if (on === guarding) return;
     guarding = on; clearInterval(guardTimer);
-    if (on) { prev = null; readyAt = Date.now() + 8000; start(); guardTimer = setInterval(watchFrame, 500); }
+    if (on) { prev = null; readyAt = Date.now() + window.INFSecurity.cfg.delay * 1000; start(); guardTimer = setInterval(watchFrame, 500); }
     else { probe.srcObject = null; autoRec = false; if (!isActive()) stop(); else stopRecording(); }
   }
   updateButtons();
   if (isActive()) start();
-  window.INFCamera = { guard, isGuarding: () => guarding, start, stop, switchCamera, startRecording, stopRecording, isRecording: () => !!rec, facing: () => facing };
+  window.INFCamera = { openRecordings: openModal, ignore: ms => { readyAt = Date.now() + ms; }, guard, isGuarding: () => guarding, start, stop, switchCamera, startRecording, stopRecording, isRecording: () => !!rec, facing: () => facing };
 })();
