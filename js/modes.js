@@ -128,9 +128,9 @@
     const grid = el('div', 'inf-icon-grid');
     ICONS.forEach(n => { const b = btn(n === draft.icon ? 'active' : '', '', () => { draft.icon = n; grid.querySelector('.active')?.classList.remove('active'); b.classList.add('active'); }); b.setAttribute('aria-label', n); b.append(ico(n)); grid.append(b); });
     const devices = el('div', 'inf-mode-devices');
-    allDevices().forEach(d => {
+    allDevices().filter(d => d.type !== 'meter').forEach(d => {
       const item = draft.devices.find(x => x.id === d.id), row = el('label', 'inf-mode-device');
-      row.append(el('span', '', d.name), select([['', 'No change'], ['on', 'Turn ON'], ['off', 'Turn OFF']], item?.state || '', v => {
+      row.append(el('span', '', d.name), select([['', 'No change'], ['on', d.type === 'cover' ? 'Open' : 'Turn ON'], ['off', d.type === 'cover' ? 'Close' : 'Turn OFF']], item?.state || '', v => {
         draft.devices = draft.devices.filter(x => x.id !== d.id); if (v) draft.devices.push({ id: d.id, state: v });
       }));
       devices.append(row);
