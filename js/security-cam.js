@@ -38,8 +38,8 @@
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('The camera is not available in this view.');
       setMsg('Starting camera…');
-      const video = { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } };
-      const s = await navigator.mediaDevices.getUserMedia({ video, audio: true }).catch(() => navigator.mediaDevices.getUserMedia({ video, audio: false }));
+      const wanted = { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } };
+      const s = await navigator.mediaDevices.getUserMedia({ video: wanted, audio: false });
       if (!wantOn) { s.getTracks().forEach(t => t.stop()); return; }
       stream = s; video.srcObject = s; try { await video.play(); } catch (e) { /* autoplay will retry */ }
       const tr = s.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
@@ -64,6 +64,8 @@
     return ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
   }
   async function startRecording() {
+    if (rec || !stream || opening) return;
+    opening = true; try { await addSound(stream); } finally { opening = false; }
     if (rec || !stream) return;
     if (!window.MediaRecorder) { F.toast('Video recording is not supported on this device.'); return; }
     const mime = pickMime(), name = 'INF-CAM_' + F.stamp() + '.' + (/mp4/.test(mime) ? 'mp4' : 'webm');
@@ -75,6 +77,18 @@
     r._writer = w; rec = r; recName = name; recStart = Date.now();
     r.start(1000); updateBadge(); tick = setInterval(updateBadge, 500); updateButtons();
   }
+  async function addSound(target) {
+    if (target.getAudioTracks().length) return;
+    const ask = navigator.mediaDevices.getUserMedia({ audio: true });
+    const late = new Promise(resolve => setTimeout(resolve, 8000, null));
+    try {
+      const a = await Promise.race([ask, late]);
+      if (a && stream === target) a.getAudioTracks().forEach(t => target.addTrack(t));
+      else ask.then(x => x.getTracks().forEach(t => t.stop())).catch(() => {});
+      if (!a) F.toast('No microphone access. Recording without sound.');
+    } catch (e) { F.toast('No microphone access. Recording without sound.'); }
+  }
+  let opening = false;
   function stopRecording() {
     return new Promise(resolve => {
       if (!rec) { resolve(); return; }
@@ -97,6 +111,7 @@
 
   /* ---- recordings dialog ---- */
   const modal = $('rec-modal'), listBox = $('rec-list'), player = $('rec-player');
+  if (modal) document.body.appendChild(modal);
   const fmtSize = b => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
   function closeModal() { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('home-modal-open'); player.pause(); player.hidden = true; player.removeAttribute('src'); }
   async function openModal() {
