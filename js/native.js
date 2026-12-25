@@ -33,6 +33,7 @@
   }
   /* Streaming writer: write(blob) as many times as needed, then close(). Chunks are appended to the file as they arrive. */
   async function openWriter(subdir, name, mime) {
+    const dirs = subdir === 'Recordings' ? ['DATA'] : DIRS; // recordings stay private to the app
     const fs = plugin('Filesystem'), rel = ROOT + (subdir ? '/' + subdir : '') + '/' + name;
     if (!fs) {
       const parts = [];
@@ -43,7 +44,7 @@
     async function put(b64) {
       if (first) {
         let err;
-        for (const d of (dir ? [dir] : DIRS)) {
+        for (const d of (dir ? [dir] : dirs)) {
           try { await fs.writeFile({ path: rel, data: b64, directory: d, recursive: true }); dir = d; first = false; return; } catch (e) { err = e; }
         }
         throw err || new Error('Could not write the file');
