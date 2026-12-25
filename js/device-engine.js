@@ -59,11 +59,20 @@
   function showModal(id){const m=document.getElementById(id);m.classList.add('open');m.setAttribute('aria-hidden','false');document.body.classList.add('home-modal-open');refreshIcons();}
   function hideModal(id){const m=document.getElementById(id);m.classList.remove('open');m.setAttribute('aria-hidden','true');document.body.classList.remove('home-modal-open');}
   function fillRoomSelect(selected){const s=document.getElementById('inf-device-room');s.innerHTML='';registry.rooms.forEach(r=>{const o=el('option','',r.name);o.value=r.id;s.append(o);});s.value=selected||'room-unassigned';}
-  function openDevice(id){const d=id?registry.devices.find(x=>x.id===id):null;document.getElementById('inf-device-dialog-title').textContent=d?'Edit device':'Add device';document.getElementById('inf-device-id').value=d?.id||'';document.getElementById('inf-device-name').value=d?.name||'';document.getElementById('inf-device-icon').value=d?.icon||'plug';fillRoomSelect(d?.roomId);document.getElementById('inf-device-favorite').checked=!!d?.favorite;document.getElementById('inf-device-on').value=d?.onUrl||'';document.getElementById('inf-device-off').value=d?.offUrl||'';document.getElementById('inf-device-state').value=d?.stateUrl||'';document.getElementById('inf-device-ip').value=d?.ip||'';document.getElementById('inf-device-watt').value=d?.wattage??0;document.getElementById('inf-device-gen').value=d?.gen||'auto';document.getElementById('inf-device-channel').value=d?.channel??0;const tr=document.getElementById('inf-device-test-result');tr.hidden=true;tr.textContent='';document.querySelector('.inf-advanced').open=!!(d?.onUrl||d?.offUrl||d?.stateUrl);document.getElementById('inf-device-delete').hidden=!d;document.getElementById('inf-device-delete').textContent='Delete device';showModal('inf-device-modal');}
-  let editingRoomId=null;function openRoom(id){const r=id?registry.rooms.find(x=>x.id===id):null;editingRoomId=id||null;document.getElementById('inf-room-dialog-title').textContent=r?'Edit room':'Add room';document.getElementById('inf-room-name').value=r?.name||'';document.getElementById('inf-room-icon').value=r?.icon||'sofa';document.getElementById('inf-room-delete').hidden=!r||!!r.system;showModal('inf-room-modal');}
+  function iconGrid(selectId){
+    const s=document.getElementById(selectId); let g=s.nextElementSibling;
+    if(!g||!g.classList.contains('inf-icon-grid')){ g=el('div','inf-icon-grid'); s.after(g); s.style.display='none'; }
+    g.textContent='';
+    [...s.options].forEach(o=>{ const b=el('button',o.value===s.value?'active':''); b.type='button'; b.title=o.textContent; b.setAttribute('aria-label',o.textContent);
+      const i=document.createElement('i'); i.setAttribute('data-lucide',o.value); b.append(i);
+      b.onclick=e=>{ e.preventDefault(); s.value=o.value; g.querySelector('.active')?.classList.remove('active'); b.classList.add('active'); }; g.append(b); });
+    refreshIcons();
+  }
+  function openDevice(id){const d=id?registry.devices.find(x=>x.id===id):null;document.getElementById('inf-device-dialog-title').textContent=d?'Edit device':'Add device';document.getElementById('inf-device-id').value=d?.id||'';document.getElementById('inf-device-name').value=d?.name||'';document.getElementById('inf-device-icon').value=d?.icon||'plug';fillRoomSelect(d?.roomId);document.getElementById('inf-device-favorite').checked=!!d?.favorite;document.getElementById('inf-device-on').value=d?.onUrl||'';document.getElementById('inf-device-off').value=d?.offUrl||'';document.getElementById('inf-device-state').value=d?.stateUrl||'';document.getElementById('inf-device-ip').value=d?.ip||'';document.getElementById('inf-device-watt').value=d?.wattage??0;document.getElementById('inf-device-gen').value=d?.gen||'auto';document.getElementById('inf-device-channel').value=d?.channel??0;const tr=document.getElementById('inf-device-test-result');tr.hidden=true;tr.textContent='';document.querySelector('.inf-advanced').open=!!(d?.onUrl||d?.offUrl||d?.stateUrl);document.getElementById('inf-device-delete').hidden=!d;document.getElementById('inf-device-delete').textContent='Delete device';iconGrid('inf-device-icon');showModal('inf-device-modal');}
+  let editingRoomId=null;function openRoom(id){const r=id?registry.rooms.find(x=>x.id===id):null;editingRoomId=id||null;document.getElementById('inf-room-dialog-title').textContent=r?'Edit room':'Add room';document.getElementById('inf-room-name').value=r?.name||'';document.getElementById('inf-room-icon').value=r?.icon||'sofa';document.getElementById('inf-room-delete').hidden=!r||!!r.system;iconGrid('inf-room-icon');showModal('inf-room-modal');}
   function validUrl(v){if(!v)return true;try{const u=new URL(v);return ['http:','https:'].includes(u.protocol);}catch(e){return false;}}
   function bind(){bindConnection();document.getElementById('inf-add-device').onclick=()=>openDevice();document.getElementById('inf-add-room').onclick=()=>openRoom();['inf-device-close','inf-device-cancel'].forEach(id=>document.getElementById(id).onclick=()=>hideModal('inf-device-modal'));['inf-room-close','inf-room-cancel'].forEach(id=>document.getElementById(id).onclick=()=>hideModal('inf-room-modal'));
-    document.getElementById('inf-device-form').onsubmit=e=>{e.preventDefault();const id=document.getElementById('inf-device-id').value;const vals=readForm();if(!vals.name)return;if(![vals.onUrl,vals.offUrl,vals.stateUrl].every(validUrl)){alert('Only valid HTTP or HTTPS URLs are supported.');return;}if(!validHost(vals.ip)){alert('Enter the device address as an IP such as 192.168.1.50 (no path).');return;}let d;if(id){d=registry.devices.find(x=>x.id===id);Object.assign(d,vals);}else{d={id:makeId('device'),...vals,state:false};registry.devices.push(d);}d.kind=(d.bridgeId||vals.ip||vals.onUrl||vals.offUrl||vals.stateUrl)?'real':'simulated';runtime.delete(d.id);persist();hideModal('inf-device-modal');render();if(isDirect(d)){startPolling();refreshDevice(d);}};
+    document.getElementById('inf-device-form').onsubmit=e=>{e.preventDefault();const id=document.getElementById('inf-device-id').value;const vals=readForm();if(!vals.name)return;if(![vals.onUrl,vals.offUrl,vals.stateUrl].every(validUrl)){alert('Only valid HTTP or HTTPS URLs are supported.');return;}if(!validHost(vals.ip)){alert('Enter the device address as an IP such as 192.168.1.50 (no path).');return;}let d;if(id){d=registry.devices.find(x=>x.id===id);if(d.ip!==vals.ip){delete d.mac;delete d.hwId;}Object.assign(d,vals);}else{d={id:makeId('device'),...vals,state:false};registry.devices.push(d);}d.kind=(d.bridgeId||vals.ip||vals.onUrl||vals.offUrl||vals.stateUrl)?'real':'simulated';runtime.delete(d.id);persist();hideModal('inf-device-modal');render();if(isDirect(d)){startPolling();refreshDevice(d);}};
     document.getElementById('inf-device-delete').onclick=()=>{const id=document.getElementById('inf-device-id').value;const d=registry.devices.find(x=>x.id===id);if(!d)return;if(confirm(`Delete ${d.name}?`+(d.bridgeId?'\n\nThis is one of the original bridge devices. You can add it again later with its IP address.':''))){registry.devices=registry.devices.filter(x=>x.id!==id);runtime.delete(id);persist();hideModal('inf-device-modal');render();window.dispatchEvent(new CustomEvent('INF_DEVICE_DELETED',{detail:{id}}));if(typeof window.calculateTotalPower==='function')window.calculateTotalPower();}};
     document.getElementById('inf-room-form').onsubmit=e=>{e.preventDefault();const name=document.getElementById('inf-room-name').value.trim();if(!name)return;if(editingRoomId){const r=registry.rooms.find(x=>x.id===editingRoomId);if(r&&!r.system){r.name=name;r.icon=document.getElementById('inf-room-icon').value;}}else registry.rooms.push({id:makeId('room'),name,icon:document.getElementById('inf-room-icon').value});persist();hideModal('inf-room-modal');render();};
     document.getElementById('inf-room-delete').onclick=()=>{const r=registry.rooms.find(x=>x.id===editingRoomId);if(!r||r.system)return;if(confirm(`Delete ${r.name}? Its devices will move to Unassigned Devices.`)){registry.devices.filter(d=>d.roomId===r.id).forEach(d=>d.roomId='room-unassigned');registry.rooms=registry.rooms.filter(x=>x.id!==r.id);activeRoom='all';persist();hideModal('inf-room-modal');render();}};
@@ -142,7 +151,36 @@
     try{ return (await detectInfo(d.ip)).gen; }
     catch(e){ if(e.code==='AUTH')throw e; const g=await probeGen(d.ip,Math.max(0,parseInt(d.channel,10)||0)); if(g){ genCache.set(d.ip,g); return g; } throw e; }
   }
+  /* ---- device identity (MAC + channel) and IP recovery ---- */
+  const normMac=m=>String(m||'').replace(/[^0-9a-f]/gi,'').toUpperCase();
+  const usesIp=d=>!!d.ip&&!(d.onUrl||d.offUrl||d.stateUrl);
+  async function verifyIdentity(d){
+    if(!usesIp(d))return;
+    const j=await getJson(`http://${d.ip}/shelly`), mac=normMac(j&&j.mac);
+    if(!d.mac){ if(mac&&d.id!=='__test'){ d.mac=mac; if(j.id)d.hwId=j.id; persist(); } return; }
+    if(mac!==d.mac){ genCache.delete(d.ip); throw fail('IDENTITY','Identity mismatch: a different device answers at '+d.ip); }
+  }
+  let scanning=false, nextScan=0, scanCount=0;
+  async function recoverLost(){
+    const lost=registry.devices.filter(d=>isDirect(d)&&usesIp(d)&&d.mac&&rt(d).fails>=3&&['offline','error'].includes(rt(d).status));
+    if(!lost.length){ nextScan=0; scanCount=0; return; }
+    if(scanning||!isNative()||Date.now()<nextScan)return;
+    scanning=true;
+    try{
+      const prefixes=[...new Set(lost.map(d=>(d.ip.match(/^(\d+\.\d+\.\d+)\.\d+/)||[])[1]).filter(Boolean))];
+      for(const prefix of prefixes){
+        for(const info of await scanNetwork(prefix)){
+          const mac=normMac(info.mac);
+          for(const d of registry.devices.filter(x=>usesIp(x)&&x.mac===mac&&x.ip!==info.ip)){
+            d.ip=info.ip; runtime.delete(d.id); rt(d).movedAt=Date.now(); persist(); logEvent(d,'Connection','IP changed to '+info.ip+' · reconnected'); await refreshDevice(d);
+          }
+        }
+      }
+    }catch(e){ /* try again later */ }
+    finally{ scanning=false; scanCount++; nextScan=Date.now()+(scanCount<3?60000:300000); }
+  }
   async function resolveUrls(d){
+    await verifyIdentity(d);
     let on=d.onUrl,off=d.offUrl,state=d.stateUrl;
     if(d.ip&&!(on&&off&&state)){
       const ch=Math.max(0,parseInt(d.channel,10)||0), gen=await resolveGen(d), b=`http://${d.ip}`;
@@ -158,8 +196,9 @@
   }
   function directStatus(d){
     const r=rt(d), s=d.state?'ON':'OFF';
-    if(r.status==='online')return `Online · ${s}`;
-    if(r.status==='offline')return 'Offline';
+    if(r.status==='online')return r.movedAt&&Date.now()-r.movedAt<60000?'IP changed · Reconnected':`Online · ${s}`;
+    if(r.code==='IDENTITY'&&r.status!=='busy')return 'Identity mismatch';
+    if(r.status==='offline'){ const all=registry.devices.filter(isDirect); return all.length>1&&all.every(x=>rt(x).status==='offline')?'Network issue':'Offline · Unreachable'; }
     if(r.status==='unverified')return 'Command sent · not confirmed';
     if(r.status==='busy')return 'Sending command…';
     if(r.status==='error')return 'Connection problem';
@@ -205,12 +244,12 @@
   }
   function markOnline(d,state,power){
     const r=rt(d), changed=d.state!==state; r.power=(typeof power==='number')?power:null;
-    r.status='online'; r.fails=0; r.msg=''; r.lastOk=Date.now();
+    r.status='online'; r.code=''; r.fails=0; r.msg=''; r.lastOk=Date.now();
     if(changed){ d.state=state; logEvent(d,'Observed change',state?'Device reported ON':'Device reported OFF'); persist(); }
     updateCardUI(d);
   }
   function markFailure(d,e,force){
-    const r=rt(d), network=(e.code==='NETWORK'||e.code==='TIMEOUT'); r.fails++; r.msg=e.message+(e.detail?' · '+e.detail:'');
+    const r=rt(d), network=(e.code==='NETWORK'||e.code==='TIMEOUT'); r.fails++; r.code=e.code; r.msg=e.message+(e.detail?' · '+e.detail:'');
     const was=r.status;
     r.status=network?((force||r.fails>=2)?'offline':(was==='unknown'?'unknown':was)):'error';
     if(r.status!==was&&(r.status==='offline'||r.status==='error'))logEvent(d,'Connection',e.message);
@@ -224,7 +263,7 @@
       markOnline(d,f.state,f.power);
     }catch(e){ if(!r.busy)markFailure(d,e); }
   }
-  async function refreshAll(){ await Promise.all(registry.devices.filter(isDirect).map(refreshDevice)); }
+  async function refreshAll(){ await Promise.all(registry.devices.filter(isDirect).map(refreshDevice)); recoverLost(); }
   async function directCommand(d,action){
     const r=rt(d); if(r.busy||!['on','off'].includes(action))return;
     r.busy=true; r.status='busy'; updateCardUI(d);
@@ -351,9 +390,9 @@
     return (await localPrefixViaRtc())||'192.168.0';
   }
   function addScanned(info,ch){
-    if(registry.devices.some(d=>d.ip===info.ip&&(parseInt(d.channel,10)||0)===ch))return false;
+    if(registry.devices.some(d=>(d.mac?d.mac===normMac(info.mac):d.ip===info.ip)&&(parseInt(d.channel,10)||0)===ch))return false;
     const base=info.name||info.title, sel=document.getElementById('inf-device-room');
-    const d={id:makeId('device'),name:(info.channels.length>1?`${base} ${ch+1}`:base).slice(0,40),icon:'plug',roomId:(sel&&sel.value)||(registry.rooms[0]&&registry.rooms[0].id)||'room-unassigned',favorite:false,ip:info.ip,gen:String(info.gen),channel:ch,onUrl:'',offUrl:'',stateUrl:'',kind:'real',state:false,wattage:0};
+    const d={id:makeId('device'),name:(info.channels.length>1?`${base} ${ch+1}`:base).slice(0,40),icon:'plug',roomId:(sel&&sel.value)||(registry.rooms[0]&&registry.rooms[0].id)||'room-unassigned',favorite:false,ip:info.ip,gen:String(info.gen),channel:ch,mac:normMac(info.mac),onUrl:'',offUrl:'',stateUrl:'',kind:'real',state:false,wattage:0};
     registry.devices.push(d); persist(); render(); startPolling(); refreshDevice(d); return true;
   }
   function renderScanItem(info,box){
@@ -362,7 +401,7 @@
     row.append(head); const acts=el('div','inf-scan-actions');
     const btns=info.channels.map(ch=>{
       const b=el('button','master-btn on-btn',''); b.type='button';
-      const refresh=()=>{ const have=registry.devices.some(d=>d.ip===info.ip&&(parseInt(d.channel,10)||0)===ch); b.textContent=have?'Added':(info.channels.length>1?`Add channel ${ch+1}`:'Add'); b.disabled=have; };
+      const refresh=()=>{ const have=registry.devices.some(d=>(d.mac?d.mac===normMac(info.mac):d.ip===info.ip)&&(parseInt(d.channel,10)||0)===ch); b.textContent=have?'Added':(info.channels.length>1?`Add channel ${ch+1}`:'Add'); b.disabled=have; };
       refresh(); b.onclick=()=>{ addScanned(info,ch); refresh(); }; acts.append(b); return {b,ch,refresh};
     });
     if(info.channels.length>1){ const all=el('button','master-btn','Add all'); all.type='button'; all.onclick=()=>{ info.channels.forEach(ch=>addScanned(info,ch)); btns.forEach(x=>x.refresh()); }; acts.append(all); }
