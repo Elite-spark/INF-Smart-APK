@@ -591,3 +591,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 .inf-mode-cancel{width:100%;padding:12px;margin-top:6px;font:inherit;font-weight:600;cursor:pointer;color:#ff8a80;background:rgba(255,90,80,.1);border:1px solid rgba(255,120,110,.4);border-radius:14px}
 .inf-mode-cancel:disabled{opacity:.4;cursor:default}
 *:has(>#inf-device-icon){grid-column:1/-1}
+
+.quick-toggle-item.inf-unreachable{opacity:.4;filter:grayscale(1)}
+.inf-extras{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.inf-extras input[type=range]{flex:1;min-width:120px;accent-color:var(--accent-color,#D4AF37)}
+.inf-extras button{font:inherit;color:inherit;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);cursor:pointer}
+.inf-type-fields{display:flex;flex-direction:column;gap:6px;margin-top:8px}
