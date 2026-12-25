@@ -156,9 +156,12 @@
   const usesIp=d=>!!d.ip&&!(d.onUrl||d.offUrl||d.stateUrl);
   async function verifyIdentity(d){
     if(!usesIp(d))return;
+    const r=rt(d); // a recent, healthy check is reused so commands go out at once
+    if(d.mac&&r.fails===0&&r.verifiedIp===d.ip&&Date.now()-r.verifiedAt<30000)return;
     const j=await getJson(`http://${d.ip}/shelly`), mac=normMac(j&&j.mac);
     if(!d.mac){ if(mac&&d.id!=='__test'){ d.mac=mac; if(j.id)d.hwId=j.id; persist(); } return; }
     if(mac!==d.mac){ genCache.delete(d.ip); throw fail('IDENTITY','Identity mismatch: a different device answers at '+d.ip); }
+    r.verifiedIp=d.ip; r.verifiedAt=Date.now();
   }
   let scanning=false, nextScan=0, scanCount=0;
   async function recoverLost(){
@@ -169,7 +172,7 @@
     try{
       const prefixes=[...new Set(lost.map(d=>(d.ip.match(/^(\d+\.\d+\.\d+)\.\d+/)||[])[1]).filter(Boolean))];
       for(const prefix of prefixes){
-        for(const info of await scanNetwork(prefix)){
+        for(const info of await scanNetwork(prefix,{workers:8})){
           const mac=normMac(info.mac);
           for(const d of registry.devices.filter(x=>usesIp(x)&&x.mac===mac&&x.ip!==info.ip)){
             d.ip=info.ip; runtime.delete(d.id); rt(d).movedAt=Date.now(); persist(); logEvent(d,'Connection','IP changed to '+info.ip+' · reconnected'); await refreshDevice(d);
@@ -373,7 +376,7 @@
     const ips=[]; for(let i=1;i<=254;i++)ips.push(`${base}.${i}`);
     let next=0,done=0; const found=[];
     async function worker(){ while(next<ips.length&&!(opts.isCancelled&&opts.isCancelled())){ const ip=ips[next++]; const info=await identify(ip).catch(()=>null); done++; if(info){ found.push(info); if(opts.onFound)opts.onFound(info); } if(opts.onProgress)opts.onProgress(done,ips.length); } }
-    await Promise.all(Array.from({length:24},worker));
+    await Promise.all(Array.from({length:opts.workers||24},worker));
     return found;
   }
   function localPrefixViaRtc(){
