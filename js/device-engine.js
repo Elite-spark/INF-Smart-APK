@@ -154,34 +154,39 @@
   }
   /* ---- device identity (MAC + channel) and IP recovery ---- */
   const normMac=m=>String(m||'').replace(/[^0-9a-f]/gi,'').toUpperCase();
-  const usesIp=d=>!!d.ip&&!(d.onUrl||d.offUrl||d.stateUrl);
+  const ipOf=d=>{ const s=d.stateUrl||d.onUrl||d.offUrl; const h=s?(s.match(/^https?:\/\/(\d+\.\d+\.\d+\.\d+)(?=[:\/]|$)/)||[])[1]:d.ip; return /^\d+\.\d+\.\d+\.\d+$/.test(h||'')?h:''; };
+  const usesIp=d=>!!ipOf(d);
+  function moveDevice(d,ip){ const old=ipOf(d); if(d.ip)d.ip=ip; ['onUrl','offUrl','stateUrl'].forEach(k=>{ if(d[k])d[k]=d[k].replace('//'+old,'//'+ip); }); }
   async function verifyIdentity(d){
     if(!usesIp(d))return;
     const r=rt(d); // a recent, healthy check is reused so commands go out at once
-    if(d.mac&&r.fails===0&&r.verifiedIp===d.ip&&Date.now()-r.verifiedAt<30000)return;
-    const j=await getJson(`http://${d.ip}/shelly`), mac=normMac(j&&j.mac);
+    if(d.mac&&r.fails===0&&r.verifiedIp===ipOf(d)&&Date.now()-r.verifiedAt<30000)return;
+    const j=await getJson(`http://${ipOf(d)}/shelly`), mac=normMac(j&&j.mac);
     if(!d.mac){ if(mac&&d.id!=='__test'){ d.mac=mac; if(j.id)d.hwId=j.id; persist(); } return; }
-    if(mac!==d.mac){ genCache.delete(d.ip); throw fail('IDENTITY','Identity mismatch: a different device answers at '+d.ip); }
-    r.verifiedIp=d.ip; r.verifiedAt=Date.now();
+    if(mac!==d.mac){ genCache.delete(ipOf(d)); throw fail('IDENTITY','Identity mismatch: a different device answers at '+ipOf(d)); }
+    r.verifiedIp=ipOf(d); r.verifiedAt=Date.now();
   }
   let scanning=false, nextScan=0, scanCount=0;
   async function recoverLost(){
+    const say=(d,t)=>{ rt(d).search=t; updateCardUI(d); };
+    registry.devices.filter(d=>isDirect(d)&&!d.mac&&rt(d).fails>=3).forEach(d=>say(d,'identity not saved yet'));
     const lost=registry.devices.filter(d=>isDirect(d)&&usesIp(d)&&d.mac&&rt(d).fails>=3&&['offline','error'].includes(rt(d).status));
     if(!lost.length){ nextScan=0; scanCount=0; return; }
-    if(scanning||!isNative()||Date.now()<nextScan)return;
-    scanning=true;
+    if(!isNative()){ lost.forEach(d=>say(d,'auto search needs the Android app')); return; }
+    if(scanning||Date.now()<nextScan)return;
+    scanning=true; lost.forEach(d=>say(d,'searching the network…'));
     try{
-      const prefixes=[...new Set(lost.map(d=>(d.ip.match(/^(\d+\.\d+\.\d+)\.\d+/)||[])[1]).filter(Boolean))];
+      const prefixes=[...new Set(lost.map(d=>(ipOf(d).match(/^(\d+\.\d+\.\d+)\.\d+/)||[])[1]).filter(Boolean))];
       for(const prefix of prefixes){
-        for(const info of await scanNetwork(prefix,{workers:8})){
+        for(const info of await scanNetwork(prefix,{workers:12,timeout:2500})){
           const mac=normMac(info.mac);
-          for(const d of registry.devices.filter(x=>usesIp(x)&&x.mac===mac&&x.ip!==info.ip)){
-            d.ip=info.ip; runtime.delete(d.id); rt(d).movedAt=Date.now(); persist(); logEvent(d,'Connection','IP changed to '+info.ip+' · reconnected'); await refreshDevice(d);
+          for(const d of registry.devices.filter(x=>usesIp(x)&&x.mac===mac&&ipOf(x)!==info.ip)){
+            moveDevice(d,info.ip); runtime.delete(d.id); rt(d).movedAt=Date.now(); persist(); logEvent(d,'Connection','IP changed to '+info.ip+' · reconnected'); await refreshDevice(d);
           }
         }
       }
     }catch(e){ /* try again later */ }
-    finally{ scanning=false; scanCount++; nextScan=Date.now()+(scanCount<3?60000:300000); }
+    finally{ lost.filter(d=>rt(d).fails>=3).forEach(d=>say(d,'not found, will search again')); scanning=false; scanCount++; nextScan=Date.now()+(scanCount<3?60000:300000); }
   }
   async function resolveUrls(d){
     await verifyIdentity(d);
@@ -203,7 +208,7 @@
     const r=rt(d), s=d.state?'ON':'OFF';
     if(r.status==='online')return r.movedAt&&Date.now()-r.movedAt<60000?'IP changed · Reconnected':`Online · ${s}`;
     if(r.code==='IDENTITY'&&r.status!=='busy')return 'Identity mismatch';
-    if(r.status==='offline'){ const all=registry.devices.filter(isDirect); return all.length>1&&all.every(x=>rt(x).status==='offline')?'Network issue':'Offline · Unreachable'; }
+    if(r.status==='offline'){ const all=registry.devices.filter(isDirect); return all.length>1&&all.every(x=>rt(x).status==='offline')?'Network issue':`Offline · ${r.search||'Unreachable'}`; }
     if(r.status==='unverified')return 'Command sent · not confirmed';
     if(r.status==='busy')return 'Sending command…';
     if(r.status==='error')return 'Connection problem';
@@ -371,8 +376,8 @@
   const SHELLY_NAMES={'SHSW-25':'Shelly 2.5','SHSW-1':'Shelly 1','SHSW-PM':'Shelly 1PM','SHSW-L':'Shelly 1L','SHSW-21':'Shelly 2','SHPLG-S':'Shelly Plug S','SHPLG2-1':'Shelly Plug','SHDM-1':'Shelly Dimmer','SHDM-2':'Shelly Dimmer 2','SHRGBW2':'Shelly RGBW2','SHEM':'Shelly EM','SHEM-3':'Shelly 3EM'};
   function safeJson(t){ try{ return JSON.parse(t); }catch(e){ return null; } }
   async function nativeProbe(url,ms){ const r=await window.Capacitor.Plugins.CapacitorHttp.request({url,method:'GET',connectTimeout:ms,readTimeout:ms}); return {status:r.status,data:typeof r.data==='string'?safeJson(r.data):r.data}; }
-  async function identify(ip){
-    let r; try{ r=await nativeProbe(`http://${ip}/shelly`,1200); }catch(e){ return null; }
+  async function identify(ip,ms){
+    let r; try{ r=await nativeProbe(`http://${ip}/shelly`,ms||1200); }catch(e){ return null; }
     const j=r&&r.status===200?r.data:null; if(!j||typeof j!=='object'||!j.mac||!(j.type||j.model||j.gen))return null;
     const gen=Number(j.gen)>=2?2:1, info={ip,gen,mac:j.mac,auth:!!(j.auth||j.auth_en),name:'',channels:[0]};
     if(gen===1){
@@ -389,7 +394,7 @@
     const base=String(prefix||'').trim().replace(/\.$/,''); if(!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(base))throw fail('CONFIG','Enter the network as three numbers, for example 192.168.0');
     const ips=[]; for(let i=1;i<=254;i++)ips.push(`${base}.${i}`);
     let next=0,done=0; const found=[];
-    async function worker(){ while(next<ips.length&&!(opts.isCancelled&&opts.isCancelled())){ const ip=ips[next++]; const info=await identify(ip).catch(()=>null); done++; if(info){ found.push(info); if(opts.onFound)opts.onFound(info); } if(opts.onProgress)opts.onProgress(done,ips.length); } }
+    async function worker(){ while(next<ips.length&&!(opts.isCancelled&&opts.isCancelled())){ const ip=ips[next++]; const info=await identify(ip,opts.timeout).catch(()=>null); done++; if(info){ found.push(info); if(opts.onFound)opts.onFound(info); } if(opts.onProgress)opts.onProgress(done,ips.length); } }
     await Promise.all(Array.from({length:opts.workers||24},worker));
     return found;
   }
