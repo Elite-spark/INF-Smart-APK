@@ -61,7 +61,8 @@
 
   function pickMime() {
     if (!window.MediaRecorder) return '';
-    return ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+    const sound = stream?.getAudioTracks().length;
+    return [...(sound ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=vp8,opus', 'video/mp4', 'video/webm'] : ['video/mp4;codecs=avc1']), 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
   }
   async function startRecording() {
     if (rec || !stream || opening) return;
@@ -86,7 +87,7 @@
       if (a && stream === target) a.getAudioTracks().forEach(t => target.addTrack(t));
       else ask.then(x => x.getTracks().forEach(t => t.stop())).catch(() => {});
       if (!a) F.toast('No microphone access. Recording without sound.');
-    } catch (e) { F.toast('No microphone access. Recording without sound.'); }
+    } catch (e) { F.toast(`Microphone error (${e.name}). Recording without sound.`, 8000); }
   }
   let opening = false;
   function stopRecording() {
