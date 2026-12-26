@@ -181,12 +181,12 @@
         for(const info of await scanNetwork(prefix,{workers:12,timeout:2500})){
           const mac=normMac(info.mac);
           for(const d of registry.devices.filter(x=>usesIp(x)&&x.mac===mac&&ipOf(x)!==info.ip)){
-            moveDevice(d,info.ip); runtime.delete(d.id); rt(d).movedAt=Date.now(); persist(); logEvent(d,'Connection','IP changed to '+info.ip+' · reconnected'); await refreshDevice(d);
+            moveDevice(d,info.ip); runtime.delete(d.id); rt(d).movedAt=Date.now(); persist(); logEvent(d,'Connection','IP changed to '+info.ip+' · reconnected'); await refreshDevice(d); render();
           }
         }
       }
     }catch(e){ /* try again later */ }
-    finally{ lost.filter(d=>rt(d).fails>=3).forEach(d=>say(d,'not found, will search again')); scanning=false; scanCount++; nextScan=Date.now()+(scanCount<3?60000:300000); }
+    finally{ lost.filter(d=>rt(d).fails>=3).forEach(d=>say(d,'not found, will search again')); scanning=false; scanCount++; nextScan=Date.now()+(scanCount<8?30000:180000); }
   }
   async function resolveUrls(d){
     await verifyIdentity(d);
