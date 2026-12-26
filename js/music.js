@@ -235,6 +235,43 @@
     renderTrackList();
   });
 
+  // ---- YouTube search (the API key is typed in by the owner and kept on this device only) ----
+  function openYoutubeSearch() {
+    const make = (tag, props) => Object.assign(document.createElement(tag), props);
+    const box = make("div", { className: "inf-sec-box" }), back = make("div", { className: "inf-sec-back" });
+    const key = make("input", { type: "password", placeholder: "YouTube Data API key", value: localStorage.getItem("yt_api_key") || "" });
+    const query = make("input", { type: "search", placeholder: "Song or artist" });
+    const results = make("div", { className: "inf-mode-devices" }), msg = make("small", {});
+    const search = async () => {
+      if (!key.value.trim() || !query.value.trim()) { msg.textContent = "Enter the API key and a song name."; return; }
+      localStorage.setItem("yt_api_key", key.value.trim());
+      msg.textContent = "Searching…"; results.textContent = "";
+      try {
+        const reply = await fetch("https://www.googleapis.com/youtube/v3/search?" + new URLSearchParams({ part: "snippet", type: "video", videoEmbeddable: "true", maxResults: "15", q: query.value.trim(), key: key.value.trim() }));
+        const data = await reply.json();
+        if (!reply.ok) throw new Error(data.error?.message || "HTTP " + reply.status);
+        msg.textContent = data.items.length ? "Tap a result to add it and play." : "No results.";
+        data.items.forEach(item => {
+          const decode = s => new DOMParser().parseFromString(s, "text/html").body.textContent;
+          results.append(make("button", { type: "button", className: "inf-sec-btn", textContent: decode(item.snippet.title), onclick: () => {
+            let track = tracks.find(t => t.videoId === item.id.videoId && t.playlist === currentPlaylist);
+            if (!track) {
+              track = { id: makeId(), playlist: currentPlaylist, source: "youtube", videoId: item.id.videoId, title: decode(item.snippet.title).slice(0, 100), artist: decode(item.snippet.channelTitle), duration: "—:—", addedAt: Date.now() };
+              tracks.push(track); saveTrackMetadata(); renderTrackList();
+            }
+            back.remove(); playTrack(track.id);
+          } }));
+        });
+      } catch (error) { msg.textContent = "Search failed: " + error.message; }
+    };
+    query.addEventListener("keydown", e => { if (e.key === "Enter") search(); });
+    box.append(make("h3", { textContent: "Search YouTube" }), key, query, make("button", { type: "button", className: "inf-sec-btn", textContent: "Search", onclick: search }), msg, results,
+      make("button", { type: "button", className: "inf-sec-btn", textContent: "Close", onclick: () => back.remove() }));
+    back.append(box); document.body.append(back);
+  }
+  const searchButton = Object.assign(document.createElement("button"), { type: "button", className: "inf-yt-search", textContent: "Search YouTube", onclick: openYoutubeSearch });
+  document.querySelector("#music .ml-playlist-grid")?.after(searchButton);
+
   // The file input sits transparently over its visible label. This uses a
   // direct user activation, which is more reliable in Android WebViews than
   // calling input.click() from a separate button handler.
@@ -543,6 +580,7 @@
     } catch (error) {
       stopMicrophone();
       console.warn("Microphone could not be started.", error);
+      window.INFFiles?.toast(`Microphone error: ${error.name}. Allow Microphone in Android app permissions.`, 9000);
     }
   }
 
